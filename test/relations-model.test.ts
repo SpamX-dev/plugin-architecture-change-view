@@ -71,3 +71,33 @@ test("relations model marks every cycle membership on a directed graph edge", ()
   assert.deepEqual(edges.get("outgoing:shared")?.cycles, [0]);
   assert.deepEqual(edges.get("outgoing:lib")?.cycles, [1]);
 });
+
+test("relations model wraps displayed modules into ancestor containers up to their common module", () => {
+  const view = buildRelationsView(
+    relations(
+      [peer("app/leaf2", "Второй", 1), peer("app/group/leaf3", "Третий", 1)],
+      [peer("app/leaf2", "Второй", 1)],
+    ),
+    "app/leaf1", "Выбранный", () => true, [],
+    {
+      modules: [
+        { directory: ".", label: "Корень" },
+        { directory: "app", label: "Приложение" },
+        { directory: "app/group", label: "Группа" },
+        { directory: "app/leaf1", label: "Выбранный" },
+        { directory: "app/leaf2", label: "Второй" },
+        { directory: "app/group/leaf3", label: "Третий" },
+      ],
+    },
+  );
+  assert.equal(view.ready, true);
+  if (!view.ready) return;
+  assert.deepEqual(view.graph.containers, [
+    { id: "app", label: "Приложение" },
+    { id: "app/group", label: "Группа", parent: "app" },
+  ]);
+  const nodes = new Map(view.graph.nodes.map(node => [node.id, node]));
+  assert.equal(nodes.get("app/leaf1")?.container, "app");
+  assert.equal(nodes.get("app/leaf2")?.container, "app");
+  assert.equal(nodes.get("app/group/leaf3")?.container, "app/group");
+});

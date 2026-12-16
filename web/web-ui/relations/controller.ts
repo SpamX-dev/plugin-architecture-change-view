@@ -10,14 +10,14 @@ import { buildRelationsView } from "./model.js";
 import { openRelationSource } from "./source-view.js";
 import { ownModuleStatus, type ModuleStatusView } from "../module-status/index.js";
 
-type RelationsDisplay = "graph" | "list";
+type RelationsDisplay = "graph" | "parents" | "list";
 
 function modeSwitch(host: HTMLElement, display: RelationsDisplay, select: (display: RelationsDisplay) => void) {
   const group = el("div", "relations-mode-switch");
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", "Представление связей");
   const buttons = new Map<RelationsDisplay, HTMLButtonElement>();
-  for (const [value, label] of [["graph", "Граф"], ["list", "Список"]] as const) {
+  for (const [value, label] of [["graph", "Граф"], ["parents", "Родители"], ["list", "Список"]] as const) {
     const button = el("button", "relations-mode-button", label);
     button.type = "button";
     button.dataset.relationsMode = value;
@@ -109,7 +109,11 @@ export function createRelationsPanel(
         action.textContent = data.ready ? "Перестроить связи проекта" : "Построить связи проекта";
         const cycles = cycleCheck?.status === "checked" ? (cycleCheck.allCycles ?? cycleCheck.cycles) : [];
         const model = buildRelationsView(data, module.directory, module.title || module.name || module.directory,
-          directory => modules.has(directory), cycles);
+          directory => modules.has(directory), cycles, {
+            modules: view.modules.flatMap(entry => entry.currentPath
+              ? [{ directory: entry.currentPath, label: entry.title || entry.name || entry.currentPath }]
+              : []),
+          });
         if (!model.ready) {
           modeHost.replaceChildren();
           content.replaceChildren(el("p", "empty-state", "Связи ещё не построены для этого снимка. Индексатор поддерживает TypeScript и JavaScript."));
@@ -118,12 +122,13 @@ export function createRelationsPanel(
           content.replaceChildren(el("p", "relations-coverage", coverageText(model)), body);
           const draw = () => {
             body.replaceChildren();
-            if (display === "graph") {
+            if (display !== "list") {
               renderRelationsGraph(body, model.graph, openModule, {
                 canOpen: directory => modules.has(directory),
                 statusFor,
                 zoom: graphZoom,
                 onZoomChange: next => { graphZoom = next; },
+                withParents: display === "parents",
               });
             } else {
               renderRelationsList(body, model, module.directory, openModule, openSite);

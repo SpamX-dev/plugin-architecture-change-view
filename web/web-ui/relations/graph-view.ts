@@ -1,6 +1,7 @@
 import {
   layoutFocusedGraph,
   type FocusedGraph,
+  type FocusedGraphContainerLayout,
   type FocusedGraphNodeLayout,
   type FocusedGraphNode,
 } from "../relation-graph/index.js";
@@ -18,12 +19,22 @@ const groupTitles = {
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.1;
+const containerTones = [
+  { background: "#fbf6e3", border: "#e2d49b" },
+  { background: "#edf4fb", border: "#c7d9ea" },
+  { background: "#f4eef9", border: "#dacbe7" },
+  { background: "#fbecec", border: "#e7c4c4" },
+  { background: "#edf7ef", border: "#c9dfcf" },
+  { background: "#fdf2e6", border: "#e9d2b6" },
+] as const;
 
 export interface RelationGraphOptions {
   canOpen?: (directory: string) => boolean;
   statusFor?: (directory: string) => ModuleStatusView | undefined;
   zoom?: number;
   onZoomChange?: (zoom: number) => void;
+  /** Renders the parent-container layout with mutual modules split to both sides. */
+  withParents?: boolean;
 }
 
 let graphSequence = 0;
@@ -87,6 +98,8 @@ function createNodeCard(
     (!canOpen ? " is-unavailable" : "");
   card.dataset.role = node.role;
   card.dataset.module = node.id;
+  if (node.instanceId) card.dataset.instance = node.instanceId;
+  if (node.side) card.dataset.side = node.side;
   if (interactive) {
     card.setAttribute("type", "button");
     card.addEventListener("click", () => openModule(node.id));
@@ -130,10 +143,12 @@ export function renderRelationsGraph(
     body.append(el("p", "empty-state", "В проиндексированном коде прямых связей не найдено."));
     return;
   }
-  const layout = layoutFocusedGraph(graph);
+  const layout = layoutFocusedGraph(options.withParents ? graph : { ...graph, containers: undefined });
+  const hasContainers = Boolean(layout.containers?.length);
   let zoom = clampZoom(options.zoom ?? 1);
-  const region = el("section", "relations-graph");
+  const region = el("section", "relations-graph" + (hasContainers ? " has-containers" : ""));
   region.setAttribute("aria-label", "Граф прямых зависимостей");
+  region.dataset.layout = hasContainers ? "parents" : "lanes";
   const bar = el("div", "relations-graph-bar");
   bar.append(el("p", "relations-graph-hint", "Клик по модулю открывает его и перестраивает граф. Ctrl + колесо — масштаб."));
   const controls = el("div", "relation-graph-zoom");
@@ -233,19 +248,70 @@ export function renderRelationsGraph(
     }
     svg.classList.toggle("has-highlight", active);
   };
-  for (const group of layout.groups) {
-    const nodes = layout.nodes.filter(node => node.role === group.role);
-    const section = el("section", "relation-graph-group");
-    section.dataset.role = group.role;
-    applyBox(section, group.box);
-    section.append(el("h3", "", groupTitles[group.role] + " · " + nodes.length));
-    for (const node of nodes) {
-      section.append(createNodeCard(node, node.box.x - group.box.x, node.box.y - group.box.y, openModule, highlight, options));
+  if (hasContainers) {
+    const containersById = new Map(layout.containers!.map(container => [container.id, container]));
+    const children = new Map<string, FocusedGraphContainerLayout[]>();
+    for (const container of layout.containers!) {
+      if (!container.parent || !containersById.has(container.parent)) continue;
+      const list = children.get(container.parent);
+      if (list) list.push(container);
+      else children.set(container.parent, [container]);
     }
-    world.append(section);
+    const nodesByContainer = new Map<string, FocusedGraphNodeLayout[]>();
+    for (const node of layout.nodes) {
+      if (!node.container || !containersById.has(node.container)) continue;
+      const list = nodesByContainer.get(node.container);
+      if (list) list.push(node);
+      else nodesByContainer.set(node.container, [node]);
+    }
+    const tones = new Map(layout.containers!.map((container, index) =>
+      [container.id, containerTones[index % containerTones.length]]));
+    const renderContainer = (container: FocusedGraphContainerLayout, parent?: FocusedGraphContainerLayout) => {
+      const section = el("section", "relation-graph-container");
+      section.dataset.module = container.id;
+      section.dataset.depth = String(container.depth);
+      applyBox(section, {
+        x: container.box.x - (parent?.box.x ?? 0),
+        y: container.box.y - (parent?.box.y ?? 0),
+        width: container.box.width,
+        height: container.box.height,
+      });
+      const tone = tones.get(container.id)!;
+      section.style.backgroundColor = tone.background;
+      section.style.borderColor = tone.border;
+      const heading = el("h3", "", container.label || container.id);
+      heading.title = container.id;
+      section.append(heading);
+      for (const child of children.get(container.id) ?? []) section.append(renderContainer(child, container));
+      for (const node of nodesByContainer.get(container.id) ?? []) {
+        section.append(createNodeCard(node, node.box.x - container.box.x, node.box.y - container.box.y,
+          openModule, highlight, options));
+      }
+      return section;
+    };
+    for (const rootContainer of layout.containers!.filter(container =>
+      !container.parent || !containersById.has(container.parent))) {
+      world.append(renderContainer(rootContainer));
+    }
+    for (const node of layout.nodes) {
+      if (node.container && containersById.has(node.container)) continue;
+      world.append(createNodeCard(node, node.box.x, node.box.y, openModule, highlight, options));
+    }
+  } else {
+    for (const group of layout.groups) {
+      const nodes = layout.nodes.filter(node => node.role === group.role);
+      const section = el("section", "relation-graph-group");
+      section.dataset.role = group.role;
+      applyBox(section, group.box);
+      section.append(el("h3", "", groupTitles[group.role] + " · " + nodes.length));
+      for (const node of nodes) {
+        section.append(createNodeCard(node, node.box.x - group.box.x, node.box.y - group.box.y, openModule, highlight, options));
+      }
+      world.append(section);
+    }
+    const root = layout.nodes.find(node => node.role === "root");
+    if (root) world.append(createNodeCard(root, root.box.x, root.box.y, openModule, highlight, options));
   }
-  const root = layout.nodes.find(node => node.role === "root");
-  if (root) world.append(createNodeCard(root, root.box.x, root.box.y, openModule, highlight, options));
   stage.append(world);
   viewport.append(stage);
   region.append(viewport);

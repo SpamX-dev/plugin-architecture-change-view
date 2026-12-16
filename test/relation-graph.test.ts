@@ -108,3 +108,61 @@ test("layout routes a separate arrow copy for every cycle through an edge", () =
   assert.notEqual(outgoing.cyclePaths?.[0].path, outgoing.cyclePaths?.[1].path);
   assert.equal("cyclePaths" in layout.edges.find(edge => edge.id === "incoming:lib")!, false);
 });
+
+test("split layout puts incoming on the left, outgoing on the right and keeps parents as containers", () => {
+  const graph = buildFocusedGraph({
+    focus: { id: "app/selected", label: "Выбранный" },
+    incoming: [
+      { id: "app/mutual", label: "Взаимный", count: 2 },
+      { id: "app/in", label: "Входящий", count: 1 },
+    ],
+    outgoing: [
+      { id: "app/mutual", label: "Взаимный", count: 3 },
+      { id: "lib/out", label: "Исходящий", count: 1 },
+    ],
+  });
+  graph.containers = [
+    { id: ".", label: "Корень" },
+    { id: "app", label: "Приложение", parent: "." },
+    { id: "lib", label: "Библиотека", parent: "." },
+  ];
+  for (const node of graph.nodes) {
+    node.container = node.id.startsWith("app/") ? "app" : node.id.startsWith("lib/") ? "lib" : ".";
+  }
+  const layout = layoutFocusedGraph(graph);
+  assert.deepEqual(layoutFocusedGraph(graph), layout);
+  assert.deepEqual(layout.containers?.map(container => container.id).sort(), [".", "app", "lib"]);
+  const containers = new Map(layout.containers!.map(container => [container.id, container]));
+  const cards = layout.nodes.filter(node => node.id !== "app/mutual");
+  const mutual = layout.nodes.filter(node => node.id === "app/mutual");
+  assert.deepEqual(mutual.map(node => node.side).sort(), ["left", "right"]);
+  assert.deepEqual(mutual.map(node => node.instanceId).sort(), ["left:app/mutual", "right:app/mutual"]);
+  assert.equal(mutual.find(node => node.side === "left")?.role, "incoming");
+  assert.equal(mutual.find(node => node.side === "left")?.outgoingCount, 0);
+  assert.equal(mutual.find(node => node.side === "right")?.role, "outgoing");
+  assert.equal(mutual.find(node => node.side === "right")?.incomingCount, 0);
+  const root = layout.nodes.find(node => node.role === "root")!;
+  const left = layout.nodes.find(node => node.id === "app/in")!;
+  const right = layout.nodes.find(node => node.id === "lib/out")!;
+  assert.ok(left.box.x + left.box.width < root.box.x);
+  assert.ok(right.box.x > root.box.x + root.box.width);
+  const app = containers.get("app")!;
+  assert.ok(left.box.x >= app.box.x && left.box.y >= app.box.y);
+  assert.ok(left.box.x + left.box.width <= app.box.x + app.box.width);
+  assert.ok(left.box.y + left.box.height <= app.box.y + app.box.height);
+  const lib = containers.get("lib")!;
+  assert.ok(right.box.x >= lib.box.x && right.box.y >= lib.box.y);
+  assert.ok(right.box.x + right.box.width <= lib.box.x + lib.box.width);
+  assert.ok(lib.box.x >= app.box.x + app.box.width);
+  const allCards = [...cards, ...mutual];
+  for (let index = 0; index < allCards.length; index++) {
+    for (const other of allCards.slice(index + 1)) {
+      const overlap = allCards[index].box.x < other.box.x + other.box.width &&
+        other.box.x < allCards[index].box.x + allCards[index].box.width &&
+        allCards[index].box.y < other.box.y + other.box.height &&
+        other.box.y < allCards[index].box.y + allCards[index].box.height;
+      assert.equal(overlap, false, `${allCards[index].instanceId} overlaps ${other.instanceId}`);
+    }
+  }
+  assert.equal(layout.edges.length, graph.edges.length);
+});

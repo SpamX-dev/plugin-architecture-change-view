@@ -333,6 +333,52 @@ test("relation graph colors each cycle and duplicates an arrow shared by several
   assert.equal(await graph.locator('.relation-graph-edge.is-cyclic[data-from="src/b"][data-to="."]').count(), 1);
 });
 
+test("relation graph splits a mutual module onto both sides inside its parent container", browserOptions, async t => {
+  const defer = await fixtureCleanup(t);
+  const root = await browserProject(defer);
+  await mkdir(path.join(root, "src/a"), { recursive: true });
+  await mkdir(path.join(root, "src/b"), { recursive: true });
+  await writeModuleTree(root, {
+    "browser-project": ".", "browser-feature": "src", "browser-a": "src/a", "browser-b": "src/b",
+  });
+  const contract = (id: string, title: string) => stringify({
+    schema_version: 1, id, title, kind: "module", purpose: "Предоставлять функцию", boundaries: {}, invariants: {},
+  });
+  for (const [id, title] of [["browser-a", "Модуль А"], ["browser-b", "Модуль Б"]]) {
+    await writeFile(path.join(root, ".archiview/modules", id + ".yaml"), contract(id, title));
+  }
+  await writeFile(path.join(root, "src/a/index.ts"),
+    'import { b } from "../b/index.js";\nexport const a = b;\n');
+  await writeFile(path.join(root, "src/b/index.ts"),
+    'import { a } from "../a/index.js";\nexport const b = a;\n');
+  const app = await createArchiView({ root });
+  const view = await app.getComparison();
+  await app.buildRelations({ view: view.id, path: "." });
+  const page = await (await browserContext(defer)).newPage();
+  await page.goto(await listen(defer, app.server));
+  await page.locator('.tree-row[data-directory="src/a"]').click();
+  await page.getByRole("tab", { name: "Связи" }).click();
+  const graph = page.getByRole("region", { name: "Граф прямых зависимостей" });
+  await graph.waitFor();
+  assert.equal(await graph.locator(".relation-graph-node[data-module=\"src/b\"]").count(), 1);
+  await page.locator('[data-relations-mode="parents"]').click();
+  await page.locator('.relations-graph[data-layout="parents"]').waitFor();
+  const container = graph.locator('.relation-graph-container[data-module="src"]');
+  await container.waitFor();
+  const left = container.locator('.relation-graph-node[data-module="src/b"][data-side="left"]');
+  const right = container.locator('.relation-graph-node[data-module="src/b"][data-side="right"]');
+  const selected = container.locator('.relation-graph-node[data-module="src/a"]');
+  await left.waitFor();
+  await right.waitFor();
+  await selected.waitFor();
+  assert.equal(await graph.locator('.relation-graph-node[data-module="src/b"]').count(), 2);
+  const boxes = await Promise.all([left.boundingBox(), selected.boundingBox(), right.boundingBox()]);
+  assert.ok(boxes[0] && boxes[1] && boxes[2]);
+  assert.ok(boxes[0].x + boxes[0].width < boxes[1].x);
+  assert.ok(boxes[2].x > boxes[1].x + boxes[1].width);
+  assert.equal(await graph.locator(".relation-graph-edge.is-cyclic").count(), 2);
+});
+
 test("implementation and tree flag indexed cycles and clear them when the working snapshot changes", browserOptions, async t => {
   const defer = await fixtureCleanup(t);
   const root = await browserProject(defer);
@@ -553,8 +599,8 @@ test("standalone browser loads modules, navigates history, copies analysis and f
     && !document.querySelector<HTMLSelectElement>("#timeline")?.disabled);
   await page.getByRole("button", { name: "Обновить", exact: true }).click();
   await page.getByRole("heading", { name: "Функция браузера", exact: true }).waitFor();
-  const artifacts = path.resolve("dist/verification");
-  await mkdir(artifacts, { recursive: true });
+  const artifacts = await mkdtemp(path.join(os.tmpdir(), "archiview-browser-screenshots-"));
+  defer(() => rm(artifacts, { recursive: true, force: true, maxRetries: 5 }));
   await page.screenshot({ path: path.join(artifacts, "web-desktop.png"), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Модули", exact: true }).waitFor();

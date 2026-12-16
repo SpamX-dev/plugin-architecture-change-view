@@ -20,6 +20,8 @@ export interface FocusedGraphNode {
   role: FocusedGraphNodeRole;
   incomingCount: number;
   outgoingCount: number;
+  /** Immediate hierarchy container that holds this node. */
+  container?: string;
 }
 
 export interface FocusedGraphEdge {
@@ -32,7 +34,15 @@ export interface FocusedGraphEdge {
   cycles?: number[];
 }
 
+export interface FocusedGraphContainer {
+  id: string;
+  label: string;
+  /** Nearest enclosing hierarchy container. */
+  parent?: string;
+}
+
 export interface FocusedGraph {
   nodes: FocusedGraphNode[];
   edges: FocusedGraphEdge[];
+  containers?: FocusedGraphContainer[];
 }
