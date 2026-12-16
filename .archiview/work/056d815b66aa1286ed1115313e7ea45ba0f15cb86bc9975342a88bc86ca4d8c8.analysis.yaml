@@ -291,8 +291,8 @@ results:
     kind: review
     module_id: architecture-web
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-31afd457-6ed6-4e1c-9a3d-4ebbc6508b07
-    check_hash: e1634b7f186970bb6f1adac0d3fe92f2cc94743829d86fc9a8fa4b955fd5d969
+    review_id: review-3ddea101-19aa-4251-9c08-79f68efbc929
+    check_hash: ffa2e914a9bfa5456dabcf1246355b2517cea98fc8692bce63e88ddf23197c77
     check_manifest:
       domain: archiview/module-check/v1
       project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
@@ -301,8 +301,8 @@ results:
       current:
         exists: true
         directory: web
-        self_digest: sha256:5d37e1f840c07f8741f02784dfe45440ab242e8e25d3dc88a7927e14c75a2995
-        subtree_digest: sha256:cc016277360a38d5bebc8feb86991bdf121376f52a09d70d814222619b212913
+        self_digest: sha256:f38dd8b4c47a413354dfc2b307884da3b758b79458b9ee5b1256ec30d0402ca3
+        subtree_digest: sha256:a9912a0c4530cfe9f0ac010682db26fc9c4986c54a0e6d94a9620069a679cf9c
       analyzer:
         name: archiview-structure
         version: 1.1.0
@@ -394,7 +394,7 @@ results:
       change_digest: sha256:5fabdf780bc7668182c9cf97eea2bc6100f7b4489e54212af0c019964c829269
     report:
       schema_version: 1
-      id: review-31afd457-6ed6-4e1c-9a3d-4ebbc6508b07
+      id: review-3ddea101-19aa-4251-9c08-79f68efbc929
       module:
         id: architecture-web
         baseline_path: null
@@ -402,38 +402,66 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-fc8cba7b5128c63e5326966af7d8da11411c3fd497cddc90860707b54f297643
-          digest: sha256:5fee9700d18cc3bae9d50ef99240f1fc14ad1f8fdb4083b2469152dedb455f80
+          id: working-325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
+          digest: sha256:9ddd353011034584d27999eec1f653b129d58945ed277a62eecb6d31b71561bb
       analysis:
-        created_at: 2026-11-26T08:59:18.290Z
+        created_at: 2026-12-16T12:11:52.073Z
         analyzer:
-          name: archiview-grasp
+          name: archiview-composition
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:26c61a7accc17e86a13b78c839eea4338f18eaa39c70b909aa450035ca4038ca
+        input_digest: sha256:04722735618c9f09f19541eea0aa64fc66ce50b1915160be248df28c19851c92
         scope: module
         coverage:
           status: complete
           limitations: []
         model:
-          provider: OpenAI
-          id: gpt-6
-        prompt_digest: sha256:e39a9f9aa81706452549e6f4530aa2b537d5ac054461bb7e21af8a1045f6caaf
+          provider: DeepSeek
+          id: deepseek-flash
+        prompt_digest: sha256:0f17388e8df9688c969b140e44241a77315e5e98b5f829fc8c79d0864b666f6d
       observed:
         baseline: null
         current:
-          summary: Контракты клиента и серверной сессии распределяют просмотр и изменение
-            проектных данных. Представление содержимого как данных закреплено у
-            клиента.
+          summary: "Агрегатор объединяет два самостоятельных модуля веб-контура выбранного
+            репозитория: серверную сессию (archiview-application) и
+            пользовательский клиент (archiview-client). Собственных исходных
+            файлов у группы нет; композиция оценена по сохранённым контрактам
+            участников."
           responsibilities:
-            - text: Пользовательский клиент отвечает за действия и представление документов.
-                Серверная сессия обслуживает просмотр, редактирование и запрос
-                анализа выбранного репозитория.
+            - text: "Предоставлять пользователю обещанные операции веб-доступа к выбранному
+                репозиторию: archiview-application выполняет в сессии выбранного
+                репозитория просмотр проекта, редактирование контрактов, анализ
+                и настройку его автоматического запуска, а archiview-client даёт
+                пользователю изучить изменения модуля, проверить доказательства,
+                сохранить правку контракта и поручить дальнейший анализ."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:11b47cf7bec3829a30c5fd69c5b28d3b41b104e2763bb056d4fde3c9ee869661
+                - snapshot: current
+                  fact_id: sha256:3c9d1f7bec34f24e2ad50e357dc28c9c55419425d377685bb9475dc47c29f68d
+                - snapshot: current
+                  fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
+            - text: "Обеспечивать границы представления и сохранности данных: archiview-client
+                отображает полученные документы и исходные файлы только как
+                данные (B12), а archiview-application открывает сохранённое
+                представление чтением опубликованной пары и её доказательств без
+                нового наблюдения рабочего дерева (B6); сохранение правки
+                контракта объявлено отдельным действием пользователя."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:11b47cf7bec3829a30c5fd69c5b28d3b41b104e2763bb056d4fde3c9ee869661
+                - snapshot: current
+                  fact_id: sha256:3c9d1f7bec34f24e2ad50e357dc28c9c55419425d377685bb9475dc47c29f68d
+                - snapshot: current
+                  fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
+            - text: "Сохранять самостоятельность участников: контракты archiview-application и
+                archiview-client не объявляют зависимостей друг от друга, и
+                каждый покрывает собственную часть обещания агрегатора."
               evidence:
                 - snapshot: current
                   fact_id: sha256:3c9d1f7bec34f24e2ad50e357dc28c9c55419425d377685bb9475dc47c29f68d
                 - snapshot: current
-                  fact_id: sha256:1cf4b661d21f711c448a6bd866afbf9a68b7b1f93cefdd5b0d534c7b4da901a3
+                  fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
       checks:
         - id: check-1
           contract:
@@ -443,16 +471,25 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: Клиент предоставляет действия и доказательства в панели, серверная
-            сессия выполняет операции в выбранном репозитории. Декларации
-            согласованы по предмету редактирования и анализа.
+          explanation: "Назначение агрегатора — просмотр архитектуры проекта,
+            редактирование контрактов и запуск анализа выбранного модуля. Оба
+            непосредственных ребёнка соответствуют общему признаку веб-доступа к
+            выбранному репозиторию и вместе покрывают обещание:
+            archiview-application предоставляет в сессии выбранного репозитория
+            просмотр проекта, редактирование контрактов, анализ и настройку его
+            автоматического запуска, а archiview-client даёт пользователю
+            изучить изменения модуля, проверить доказательства, сохранить правку
+            контракта выбранного репозитория и поручить дальнейший анализ. Все
+            три обещанные возможности имеют исполнителя; контракты участников не
+            противоречат друг другу, а отсутствие объявленных взаимных
+            зависимостей допускает их самостоятельное использование."
           evidence:
             - snapshot: current
-              fact_id: sha256:fe78f4192120edee977ed9b6b70f44b3d23d5165448ede62c993eb96eb889967
+              fact_id: sha256:11b47cf7bec3829a30c5fd69c5b28d3b41b104e2763bb056d4fde3c9ee869661
             - snapshot: current
               fact_id: sha256:3c9d1f7bec34f24e2ad50e357dc28c9c55419425d377685bb9475dc47c29f68d
             - snapshot: current
-              fact_id: sha256:1cf4b661d21f711c448a6bd866afbf9a68b7b1f93cefdd5b0d534c7b4da901a3
+              fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
         - id: check-2
           contract:
             snapshot: current
@@ -461,17 +498,24 @@ results:
             id: B2
           subject: current
           verdict: consistent
-          explanation: Назначения детей разграничивают чтение и сохранение правки. B5 и B6
-            сессии ограничивают чтение исторического и опубликованного
-            представлений. Обязанности менять код или контракт при просмотре у
-            детей нет.
+          explanation: "Действия просмотра не должны менять исходники и согласованные
+            контракты. Контракты участников разделяют просмотр и изменение: B6
+            archiview-application открывает сохранённое представление чтением
+            опубликованной пары и её доказательств без нового наблюдения
+            рабочего дерева, а archiview-client отображает полученные документы
+            и исходные файлы только как данные (B12). Сохранение правки
+            контракта объявлено отдельным явным действием пользователя, а не
+            просмотром. Обязанностей, изменяющих исходники или согласованные
+            контракты при просмотре, у участников нет; B5–B6 сессии
+            дополнительно ограничивают чтение исторического и опубликованного
+            представлений."
           evidence:
             - snapshot: current
-              fact_id: sha256:fe78f4192120edee977ed9b6b70f44b3d23d5165448ede62c993eb96eb889967
+              fact_id: sha256:11b47cf7bec3829a30c5fd69c5b28d3b41b104e2763bb056d4fde3c9ee869661
             - snapshot: current
               fact_id: sha256:3c9d1f7bec34f24e2ad50e357dc28c9c55419425d377685bb9475dc47c29f68d
             - snapshot: current
-              fact_id: sha256:1cf4b661d21f711c448a6bd866afbf9a68b7b1f93cefdd5b0d534c7b4da901a3
+              fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
         - id: check-3
           contract:
             snapshot: current
@@ -480,53 +524,81 @@ results:
             id: B3
           subject: current
           verdict: consistent
-          explanation: B12 клиента прямо закрепляет это правило в модуле, который
-            показывает содержимое. Сервер предоставляет данные проектной сессии.
+          explanation: "B3 требует отображать полученные документы и исходники только как
+            данные. Это прямо закреплено в B12 archiview-client: «Содержимое
+            полученных документов и исходных файлов отображать только как
+            данные»; B1 клиента выводит смысловую оценку выбранного отчёта, а не
+            исполняет содержимое. archiview-application предоставляет данные
+            проектной сессии и не описывает интерфейс, поэтому граница
+            обеспечивается клиентом без противоречий."
           evidence:
             - snapshot: current
-              fact_id: sha256:fe78f4192120edee977ed9b6b70f44b3d23d5165448ede62c993eb96eb889967
+              fact_id: sha256:11b47cf7bec3829a30c5fd69c5b28d3b41b104e2763bb056d4fde3c9ee869661
+            - snapshot: current
+              fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
             - snapshot: current
               fact_id: sha256:3c9d1f7bec34f24e2ad50e357dc28c9c55419425d377685bb9475dc47c29f68d
-            - snapshot: current
-              fact_id: sha256:1cf4b661d21f711c448a6bd866afbf9a68b7b1f93cefdd5b0d534c7b4da901a3
       findings: []
       assessment:
         current:
           verdict: consistent
-          summary: Контракты клиента и серверной сессии распределяют просмотр и изменение
-            проектных данных. Представление содержимого как данных закреплено у
-            клиента.
+          summary: "Оба непосредственных ребёнка соответствуют общему признаку агрегатора
+            — веб-доступу пользователя к выбранному репозиторию:
+            archiview-application выполняет серверные операции просмотра,
+            редактирования контрактов и анализа, archiview-client даёт
+            пользовательский интерфейс для изучения изменений, проверки
+            доказательств, сохранения правки контракта и поручения анализа.
+            Вместе они покрывают обещание родителя (просмотр архитектуры,
+            редактирование контрактов, запуск анализа выбранного модуля),
+            согласованы между собой и не объявляют взаимных зависимостей,
+            поэтому могут использоваться самостоятельно. Границы B2 и B3
+            обеспечены разделением просмотра и сохранения правки и правилом B12
+            клиента. Подтверждённых расхождений и замечаний не выявлено."
         change:
           verdict: not_applicable
-          summary: В экспорте зафиксирована только текущая сторона.
+          summary: Первый анализ без базового снимка.
       extensions:
-        archiview.grasp:
+        archiview.composition:
           - moduleId: archiview-application
             role: executor
-            task: Предоставить операции просмотра, редактирования и анализа для выбранного
-              репозитория.
-            assessment: По B3–B7 сессия сохраняет корень, историю представления и момент
-              подтверждения результата.
+            task: Выполнять в сессии выбранного репозитория просмотр проекта, редактирование
+              контрактов, анализ и настройку его автоматического запуска.
+            assessment: "Соответствует общему признаку агрегатора — веб-доступ к выбранному
+              репозиторию; покрывает серверную часть обещания родителя:
+              просмотр, редактирование контрактов и запуск анализа. Границы
+              B3–B8 задают работу с выбранным репозиторием, историческим
+              представлением и подтверждение результата анализа; B6 делает
+              открытие сохранённого представления чтением без нового наблюдения
+              рабочего дерева. Контракт не объявляет зависимости от
+              archiview-client, поэтому участник может использоваться
+              самостоятельно."
           - moduleId: archiview-client
             role: executor
-            task: Дать пользователю выбор модуля, просмотр доказательств, редактирование и
-              запуск анализа.
-            assessment: Клиентский B12 закрепляет представление документов и исходных файлов
-              как данных. В его назначении сохранение правки выделено в
-              отдельную операцию.
+            task: Давать пользователю возможность изучить изменения модуля, проверить
+              доказательства, сохранить правку контракта выбранного репозитория
+              и поручить дальнейший анализ.
+            assessment: "Соответствует общему признаку агрегатора — веб-доступ к выбранному
+              репозиторию; покрывает пользовательскую часть обещания родителя:
+              изучение изменений и доказательств, сохранение правки контракта и
+              поручение анализа. B12 закрепляет отображение документов и
+              исходных файлов только как данных, B9 — подтверждение завершения
+              анализа по импорту результата, B11 — доступ к удалённым модулям и
+              историческим доказательствам. Контракт не объявляет зависимости от
+              archiview-application, поэтому клиент может использоваться
+              самостоятельно."
     manifest:
       schema_version: 1
       comparison:
         baseline: null
         current:
-          id: working-fc8cba7b5128c63e5326966af7d8da11411c3fd497cddc90860707b54f297643
-          digest: sha256:5fee9700d18cc3bae9d50ef99240f1fc14ad1f8fdb4083b2469152dedb455f80
+          id: working-325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
+          digest: sha256:9ddd353011034584d27999eec1f653b129d58945ed277a62eecb6d31b71561bb
       module:
         id: architecture-web
         baseline_path: null
         current_path: web
       analyzer:
-        name: archiview-grasp
+        name: archiview-composition
         version: "1"
         config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
       scope: module
@@ -555,37 +627,33 @@ results:
               section: boundaries
               id: B3
             text: Интерфейс отображает полученные документы и исходники только как данные.
-      instructions: 'Проверь композицию по собственному контракту и контрактам
-        непосредственных детей. Разбери детей по их роли относительно обещания
-        родителя. Для непосредственных исполнителей проверь совместимость их
-        контрактов между собой и способность вместе выполнить обещание родителя.
-        Для утилит (Pure Fabrication) укажи потребителя и задачу, проверь
-        достаточность и границы обязанностей. Для листа объясни неприменимость
-        композиции. Выводы и замечания обоснуй сохранёнными контрактами. Заполни
-        report.extensions["archiview.grasp"] для каждого непосредственного
-        ребёнка из экспорта: moduleId, role (executor или utility), task
-        (задача), assessment (результат сравнения). Для утилиты добавь consumers
-        со списком потребителей; если по контрактам потребитель не установлен,
-        укажи это в assessment и оставь пустой список. Для листа используй
-        пустой массив. Код, контракты предков и более глубоких потомков в эту
-        проверку не входят.'
+      instructions: 'Проверь агрегатор по его контракту и контрактам непосредственных
+        детей. Установи общий признак, по которому сгруппированы модули,
+        соответствие каждого участника этому признаку и покрытие обещанного
+        состава или вариантов применения. Дети агрегатора могут использоваться
+        самостоятельно. Выводы и замечания обоснуй сохранёнными контрактами.
+        Заполни report.extensions["archiview.composition"] для каждого
+        непосредственного ребёнка: moduleId, role (executor для участника
+        агрегатора в формате отчёта), task (назначение участника), assessment
+        (соответствие составу группы). Код, контракты предков и более глубоких
+        потомков в эту проверку не входят.'
       context: {}
-      analysis_type: grasp
+      analysis_type: composition
       source_snapshot:
-        id: working-fc8cba7b5128c63e5326966af7d8da11411c3fd497cddc90860707b54f297643
-        digest: sha256:fc8cba7b5128c63e5326966af7d8da11411c3fd497cddc90860707b54f297643
-      source_head: 8cd8afba9f4a40d8f24c66d3044c1de539a04cdd
-      source_captured_at: 2026-11-26T08:59:14.169Z
+        id: working-325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
+        digest: sha256:325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
+      source_head: 232ab1bb52d11277daa30f1734754893cd78f3ce
+      source_captured_at: 2026-12-16T12:06:36.003Z
       review_scope: self
       model:
-        provider: OpenAI
-        id: gpt-6
-      prompt_digest: sha256:e39a9f9aa81706452549e6f4530aa2b537d5ac054461bb7e21af8a1045f6caaf
+        provider: DeepSeek
+        id: deepseek-flash
+      prompt_digest: sha256:0f17388e8df9688c969b140e44241a77315e5e98b5f829fc8c79d0864b666f6d
     baseline: null
     current:
       schema_version: 2
-      id: working-fc8cba7b5128c63e5326966af7d8da11411c3fd497cddc90860707b54f297643
-      digest: sha256:5fee9700d18cc3bae9d50ef99240f1fc14ad1f8fdb4083b2469152dedb455f80
+      id: working-325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
+      digest: sha256:9ddd353011034584d27999eec1f653b129d58945ed277a62eecb6d31b71561bb
       kind: working
       complete: true
       modules:
@@ -602,6 +670,7 @@ results:
               kind: group
 
               extensions:
+                archiview.composition: aggregator
                 archiview.roles: [domain]
               purpose: Предоставлять пользователю просмотр архитектуры проекта,
               редактирование контрактов и запуск анализа выбранного модуля.
@@ -617,6 +686,7 @@ results:
               title: Web
               kind: group
               extensions:
+                archiview.composition: aggregator
                 archiview.roles:
                   - domain
               purpose: Предоставлять пользователю просмотр архитектуры проекта, редактирование
@@ -629,10 +699,10 @@ results:
           documentPath: .archiview/modules/architecture-web.yaml
           files:
             - path: .archiview/modules/architecture-web.yaml
-              hash: df3aae93dfb3e6a9fb309d463e37e37d1d418bca
+              hash: d6d43fb9cef57fd5fbea8308c05008fbf4db8a7b
               mode: "100644"
           sourceFiles: 0
-          fingerprint: sha256:9cc3c343ce8ff5e59e5aa534884b8019bccee8ae841d97818aa770808ff6dbbc
+          fingerprint: sha256:48eac81e947ef4705f0283712383d0d9e8afa312eff4dc1ff67688c11932e109
         - directory: web/web-backend
           document:
             state: documented
@@ -703,6 +773,7 @@ results:
               kind: group
 
               extensions:
+                archiview.composition: compositor
                 archiview.roles: [src]
               purpose: Давать пользователю возможность изучить изменения модуля,
               проверить доказательства, сохранить правку контракта выбранного
@@ -729,6 +800,7 @@ results:
               title: web-ui
               kind: group
               extensions:
+                archiview.composition: compositor
                 archiview.roles:
                   - src
               purpose: Давать пользователю возможность изучить изменения модуля, проверить
@@ -759,15 +831,15 @@ results:
           documentPath: .archiview/modules/archiview-client.yaml
           files:
             - path: .archiview/modules/archiview-client.yaml
-              hash: 3fe0f82f3b1190e2e04fcd6a171285ca32e13898
+              hash: 8f62cc4b6573696dcb94419d70a82b41978c2bd5
               mode: "100644"
           sourceFiles: 0
-          fingerprint: sha256:15fc2ed202fa54d086845c4b59b54bc29efdca4ce27af353338f6d77dc5bfd34
+          fingerprint: sha256:77d1ace7b1832c4cd4e6bf21dbbb351b8744fc5e05df66fbb943afbd9808405b
       facts:
         - kind: file
           path: .archiview/modules/architecture-web.yaml
           start_line: 1
-          end_line: 12
+          end_line: 13
           text: >
             schema_version: 1
 
@@ -778,6 +850,7 @@ results:
             kind: group
 
             extensions:
+              archiview.composition: aggregator
               archiview.roles: [domain]
             purpose: Предоставлять пользователю просмотр архитектуры проекта,
             редактирование контрактов и запуск анализа выбранного модуля.
@@ -786,7 +859,7 @@ results:
               B2: Действия просмотра оставляют исходники и согласованные контракты без изменений.
               B3: Интерфейс отображает полученные документы и исходники только как данные.
             invariants: {}
-          id: sha256:fe78f4192120edee977ed9b6b70f44b3d23d5165448ede62c993eb96eb889967
+          id: sha256:11b47cf7bec3829a30c5fd69c5b28d3b41b104e2763bb056d4fde3c9ee869661
         - kind: file
           path: .archiview/modules/archiview-application.yaml
           start_line: 1
@@ -818,7 +891,7 @@ results:
         - kind: file
           path: .archiview/modules/archiview-client.yaml
           start_line: 1
-          end_line: 22
+          end_line: 23
           text: >
             schema_version: 1
 
@@ -829,6 +902,7 @@ results:
             kind: group
 
             extensions:
+              archiview.composition: compositor
               archiview.roles: [src]
             purpose: Давать пользователю возможность изучить изменения модуля,
             проверить доказательства, сохранить правку контракта выбранного
@@ -848,18 +922,18 @@ results:
               B11: Сохранять доступ к удалённым модулям и доказательствам выбранного исторического состояния.
               B12: Содержимое полученных документов и исходных файлов отображать только как данные.
             invariants: {}
-          id: sha256:1cf4b661d21f711c448a6bd866afbf9a68b7b1f93cefdd5b0d534c7b4da901a3
+          id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
       diagnostics: []
       evidenceLimitations: []
       scoped: true
       observations:
         architecture-web:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 388
-          grasp: 3
-          implementation: 1
-      scope_digest: sha256:885d93de10c726dafa7050f484bb5746601b8db29a9164966bd98ed0a2eabe16
-    input_digest: sha256:abebefa9c7bc9cf1cd726d9efc76c341246d013e87ef06f41dc491bc8affe31a
-    result_digest: sha256:4620481b73187d54fb5fa121e6f3ffa4fa583d34fe6d553dba79ee4da11f8e33
-    content_digest: sha256:66d97f3ee5bac81f05768b9a2e86186b88812453b621fdc0ad40296b87ebdc21
-    registration_order: 959
+          revision: 389
+          composition: 4
+          implementation: 2
+      scope_digest: sha256:a61a5ddee8cac9d4c2baa9e9327336bb5909d675d35349d7d12d6bb46a39428c
+    input_digest: sha256:0b34c1a6c09c2a4c92a4c5b9d29620f10bc3b18b5aa8be8da2c965ece71594c8
+    result_digest: sha256:97a16f1b28cc361f8f179ef6c056691a8b640e88c77a477a3d27d028f68a7995
+    content_digest: sha256:7d42edfe5cda78d915c34ecf23dcb6e87011e7f27f8764d7662e211c95cff4db
+    registration_order: 1140

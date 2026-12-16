@@ -1,0 +1,560 @@
+schema_version: 3
+kind: module_reviews
+module_id: archiview-module-status
+results:
+  implementation:
+    schema_version: 2
+    kind: review
+    module_id: archiview-module-status
+    project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
+    review_id: review-e3b8a766-a377-46b4-b246-2ee2c7d5bc29
+    check_hash: 18a7faf744b4d857c9955d971b5b1a3279ccbb0effff640568976debab96ad1c
+    check_manifest:
+      domain: archiview/module-check/v1
+      project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
+      module_id: archiview-module-status
+      baseline: null
+      current:
+        exists: true
+        directory: web/web-ui/module-status
+        self_digest: sha256:4ed0bc87c300b23ecca9a7cb98bb4443b0ae3dd57f595c7e9a0d58c3e951c487
+        subtree_digest: sha256:c5291cdb95b14a3320ff0b31a69ea3f0b78cf913c15bbab7b474c2eb35d50722
+      analyzer:
+        name: archiview-structure
+        version: 1.1.0
+        config_digest: sha256:d4208fd53122193eb2daea0c208071c378c8d7635a8b73431fec88a63f5cd518
+    analysis_kind: semantic
+    format: native-v2
+    inputs:
+      schema_version: 1
+      scope: self
+      contract_scope: own
+      current:
+        exists: true
+        state:
+          normalization: archiview/module-state/v1
+          module_id: archiview-module-status
+          directory: web/web-ui/module-status
+          own_files:
+            - path: web/web-ui/module-status/index.ts
+              digest: sha256:999296063dd828062805b740bc8c759362238dad40728d95251cc66cff4b3ec1
+              normalization: text-lf/v1
+            - path: web/web-ui/module-status/indicators.ts
+              digest: sha256:072b58497de9cf3ab59436eba48bbef1cc5a4bc990bec0bffde43081090e0e3c
+              normalization: text-lf/v1
+            - path: web/web-ui/module-status/status.ts
+              digest: sha256:078dcb8ddc180d81f25efe3936102510e39082ac4c0425f20608b47e24d013c9
+              normalization: text-lf/v1
+          contract:
+            id: archiview-module-status
+            kind: module
+            purpose: Представлять статус модуля единым набором индикаторов и подписей.
+            boundaries:
+              B1: Агрегаты статуса по вложенным модулям вычисляются вне модуля и передаются
+                ему готовыми; модуль только отображает их.
+              B2: Загрузка данных, выбор модуля и навигация не входят в ответственность
+                модуля.
+            invariants:
+              I1: Представление статуса зависит только от переданных данных модуля и не меняет
+                их.
+          children: []
+        complete: true
+        dependencies: []
+        dependency_coverage:
+          status: complete
+          potential_influence: []
+      baseline: null
+      baseline_identity: null
+      current_digest: sha256:93de3bcc436958b75d9ce6d597305bc251ff582dd3c114cb9fc2d8a04121ed85
+      change_digest: sha256:3c94b6bd97881aee3902d0bf565ad2748ae6213f3a394eb06b4fb210f33296f4
+    report:
+      schema_version: 1
+      id: review-e3b8a766-a377-46b4-b246-2ee2c7d5bc29
+      module:
+        id: archiview-module-status
+        baseline_path: null
+        current_path: web/web-ui/module-status
+      comparison:
+        baseline: null
+        current:
+          id: working-b4893ffe92c71c12303a5af831e7f0094027dc4c6f4183ce2c7c521e84f399af
+          digest: sha256:452b6026d0496545c4c6c8356b0ac902cc7f6a4c279f5043564456f846a4cb4c
+      analysis:
+        created_at: 2026-12-16T10:59:34.619Z
+        analyzer:
+          name: archiview-implementation
+          version: "1"
+          config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
+        input_digest: sha256:5f0bef2bfd8de7b8044b4048185deaf245cb4be30723932ef67672e3024bd8b3
+        scope: module
+        coverage:
+          status: complete
+          limitations: []
+        model:
+          provider: DeepSeek
+          id: deepseek-flash
+        prompt_digest: sha256:1d4509bd1f8b7d02ae924d9faacb82254c7f5ca357d57e997559873a17dac93d
+      observed:
+        baseline: null
+        current:
+          summary: Собственный код модуля состоит из трёх файлов. index.ts экспортирует
+            публичный API; status.ts вычисляет собственные статусные факты
+            модуля из переданного ModuleSummary; indicators.ts строит из этих
+            фактов единый набор индикаторов и подписей.
+          responsibilities:
+            - text: "Строить единый набор индикаторов и подписей статуса модуля: маркеры
+                открытых замечаний и циклов, предупреждение об отсутствии или
+                некорректности контракта, счётчик изменённых вложенных модулей,
+                маркер потребности в анализе, бейджи изменений файлов и
+                контракта, массив подписей и описание изменений; пустые значения
+                пропускаются."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:e37a14b428d4ff0536c638910920345bfb7be2cfa6bdf86dcb1ff90225cfcd21
+            - text: "Выводить собственный статус модуля из переданного ModuleSummary: число
+                открытых замечаний через moduleFindingCount, циклы через
+                dependencyCycleCount (0 при отсутствии), потребность в анализе
+                через moduleAnalysisStatus в области self по умолчанию, а также
+                переданные descendantChanges, documentState, filesStatus и
+                contractStatus; агрегаты по вложенным модулям не вычисляются."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:d1bae64aa0f4ea7e0a0b29620fe9076d882fc7be56f0a63d3349575e90fff4aa
+            - text: "Совместимо подсчитывать открытые замечания: при наличии analyses
+                суммировать openFindings по видам анализа, иначе использовать
+                review.activeFindings, затем review.findings, затем признак
+                вердикта current = violation."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:d1bae64aa0f4ea7e0a0b29620fe9076d882fc7be56f0a63d3349575e90fff4aa
+            - text: Публиковать moduleStatusIndicators, moduleFindingCount, ownModuleStatus и
+                типы ModuleStatusSource и ModuleStatusView.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:cdc36eeefd8c99b42475af1457b75429941a12b59d3ea7110dcc29d20fda9c88
+      checks:
+        - id: check-1
+          contract:
+            snapshot: current
+            module_id: archiview-module-status
+            section: purpose
+            id: purpose
+          subject: current
+          verdict: consistent
+          explanation: "index.ts экспортирует moduleStatusIndicators, moduleFindingCount,
+            ownModuleStatus и типы ModuleStatusSource/ModuleStatusView.
+            ownModuleStatus (status.ts) выводит из переданного ModuleSummary
+            собственные факты статуса: finding — число открытых замечаний через
+            moduleFindingCount, cycle — dependencyCycleCount (0 при отсутствии),
+            analysis — moduleAnalysisStatus(module) в области self по умолчанию,
+            а также передаёт descendantChanges, documentState, filesStatus и
+            contractStatus. moduleStatusIndicators (indicators.ts) по этим
+            данным в одном месте строит единый набор маркеров и подписей:
+            findingMarker для замечаний и циклов, предупреждение о состоянии
+            контракта, счётчик изменённых вложенных модулей, маркер потребности
+            в анализе, бейджи изменений файлов и контракта через
+            treeChangeBadges, массив labels и changeDescription; JSDoc называет
+            функцию единственной последовательностью индикаторов статуса модуля.
+            Назначение «представлять статус модуля единым набором индикаторов и
+            подписей» реализовано."
+          evidence:
+            - snapshot: current
+              fact_id: sha256:e37a14b428d4ff0536c638910920345bfb7be2cfa6bdf86dcb1ff90225cfcd21
+            - snapshot: current
+              fact_id: sha256:d1bae64aa0f4ea7e0a0b29620fe9076d882fc7be56f0a63d3349575e90fff4aa
+            - snapshot: current
+              fact_id: sha256:cdc36eeefd8c99b42475af1457b75429941a12b59d3ea7110dcc29d20fda9c88
+        - id: check-2
+          contract:
+            snapshot: current
+            module_id: archiview-module-status
+            section: boundaries
+            id: B1
+          subject: current
+          verdict: consistent
+          explanation: "Собственный код не вычисляет агрегаты по вложенным модулям.
+            moduleFindingCount (status.ts) суммирует openFindings только по
+            переданной сводке анализов самого модуля (module.analyses, виды
+            анализа composition/implementation) либо берёт поля review этого же
+            модуля; ownModuleStatus получает циклы из
+            module.dependencyCycleCount, а потребность в анализе — из
+            moduleAnalysisStatus(module) с областью self по умолчанию, поэтому
+            descendantsNeedAnalysis в собственной проверке не участвует. Число
+            изменённых вложенных модулей (descendantChanges) не вычисляется: оно
+            принимается из ModuleSummary готовым, передаётся в ModuleStatusView
+            и только отображается в moduleStatusIndicators как счётчик
+            «Изменённые вложенные модули». JSDoc ownModuleStatus фиксирует
+            отсутствие агрегации по потомкам. Агрегаты для вложенных модулей
+            формируются вне модуля и при необходимости передаются в
+            moduleStatusIndicators готовыми строками finding/cycle/analysis,
+            которые функция только показывает. Граница B1 соблюдена."
+          evidence:
+            - snapshot: current
+              fact_id: sha256:e37a14b428d4ff0536c638910920345bfb7be2cfa6bdf86dcb1ff90225cfcd21
+            - snapshot: current
+              fact_id: sha256:d1bae64aa0f4ea7e0a0b29620fe9076d882fc7be56f0a63d3349575e90fff4aa
+        - id: check-3
+          contract:
+            snapshot: current
+            module_id: archiview-module-status
+            section: boundaries
+            id: B2
+          subject: current
+          verdict: consistent
+          explanation: "Собственный код не выполняет загрузку данных, выбор модуля или
+            навигацию. status.ts только читает поля переданного ModuleSummary,
+            вызывает moduleAnalysisStatus и возвращает новый ModuleStatusView;
+            indicators.ts создаёт DOM-маркеры из переданного ModuleStatusView
+            через el, findingMarker и treeChangeBadges и возвращает {markers,
+            labels, changeDescription}. В файлах модуля нет обращений к сети или
+            файловой системе, обработчиков событий выбора или навигации,
+            изменения адреса и состояния выбора; экспортируемые функции
+            синхронны и не запускают фоновых операций. Граница B2 соблюдена:
+            загрузка, выбор и навигация остаются вне модуля, а модуль лишь
+            представляет переданные данные."
+          evidence:
+            - snapshot: current
+              fact_id: sha256:e37a14b428d4ff0536c638910920345bfb7be2cfa6bdf86dcb1ff90225cfcd21
+            - snapshot: current
+              fact_id: sha256:d1bae64aa0f4ea7e0a0b29620fe9076d882fc7be56f0a63d3349575e90fff4aa
+        - id: check-4
+          contract:
+            snapshot: current
+            module_id: archiview-module-status
+            section: invariants
+            id: I1
+          subject: current
+          verdict: consistent
+          explanation: Функции модуля не изменяют переданные данные и зависят только от
+            них. moduleFindingCount читает module.analyses и module.review через
+            Object.values/reduce и не изменяет аргумент; ownModuleStatus читает
+            поля ModuleSummary, вызывает moduleAnalysisStatus(module) и
+            возвращает новый объект ModuleStatusView, не меняя module;
+            moduleStatusIndicators читает поля status, создаёт новые массивы
+            markers и labels и DOM-узлы, а вызов treeChangeBadges(status) только
+            читает filesStatus и contractStatus. moduleAnalysisStatus(module)
+            также лишь читает analyses, analysisApplicable,
+            descendantsNeedAnalysis и reviewStatus. Обращений к внешнему
+            изменяемому состоянию и мутации аргументов нет; результат
+            определяется переданными данными модуля и фиксированными подписями.
+            Инвариант I1 соблюдён.
+          evidence:
+            - snapshot: current
+              fact_id: sha256:e37a14b428d4ff0536c638910920345bfb7be2cfa6bdf86dcb1ff90225cfcd21
+            - snapshot: current
+              fact_id: sha256:d1bae64aa0f4ea7e0a0b29620fe9076d882fc7be56f0a63d3349575e90fff4aa
+      findings: []
+      assessment:
+        current:
+          verdict: consistent
+          summary: "Собственный код модуля представляет статус модуля единым набором
+            индикаторов и подписей: status.ts выводит собственные статусные
+            факты из переданного ModuleSummary, indicators.ts строит из них
+            маркеры, подписи и описание изменений, index.ts публикует общий API.
+            Агрегаты по вложенным модулям не вычисляются и только отображаются
+            готовыми, загрузка данных, выбор модуля и навигация отсутствуют,
+            переданные данные не изменяются. Реализация соответствует
+            назначению, границам B1–B2 и инварианту I1; подтверждённых
+            расхождений не выявлено."
+        change:
+          verdict: not_applicable
+          summary: Первый анализ без базового снимка.
+    manifest:
+      schema_version: 1
+      comparison:
+        baseline: null
+        current:
+          id: working-b4893ffe92c71c12303a5af831e7f0094027dc4c6f4183ce2c7c521e84f399af
+          digest: sha256:452b6026d0496545c4c6c8356b0ac902cc7f6a4c279f5043564456f846a4cb4c
+      module:
+        id: archiview-module-status
+        baseline_path: null
+        current_path: web/web-ui/module-status
+      analyzer:
+        name: archiview-implementation
+        version: "1"
+        config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
+      scope: module
+      clause_format: purpose
+      contract_scope: own
+      contracts:
+        baseline: []
+        current:
+          - reference:
+              snapshot: current
+              module_id: archiview-module-status
+              section: purpose
+              id: purpose
+            text: Представлять статус модуля единым набором индикаторов и подписей.
+          - reference:
+              snapshot: current
+              module_id: archiview-module-status
+              section: boundaries
+              id: B1
+            text: Агрегаты статуса по вложенным модулям вычисляются вне модуля и передаются
+              ему готовыми; модуль только отображает их.
+          - reference:
+              snapshot: current
+              module_id: archiview-module-status
+              section: boundaries
+              id: B2
+            text: Загрузка данных, выбор модуля и навигация не входят в ответственность
+              модуля.
+          - reference:
+              snapshot: current
+              module_id: archiview-module-status
+              section: invariants
+              id: I1
+            text: Представление статуса зависит только от переданных данных модуля и не
+              меняет их.
+      instructions: Проверь соответствие собственного исходного кода модуля его
+        назначению, границам и инвариантам. Укажи фактические обязанности и
+        подтверди выводы сохранёнными фактами исходных файлов. Для отсутствующей
+        реализации оцени, что требует контракт. Композиция детей и контракты
+        предков в эту проверку не входят.
+      context: {}
+      analysis_type: implementation
+      source_snapshot:
+        id: working-b4893ffe92c71c12303a5af831e7f0094027dc4c6f4183ce2c7c521e84f399af
+        digest: sha256:b4893ffe92c71c12303a5af831e7f0094027dc4c6f4183ce2c7c521e84f399af
+      source_head: 232ab1bb52d11277daa30f1734754893cd78f3ce
+      source_captured_at: 2026-12-16T10:59:34.517Z
+      review_scope: self
+      model:
+        provider: DeepSeek
+        id: deepseek-flash
+      prompt_digest: sha256:1d4509bd1f8b7d02ae924d9faacb82254c7f5ca357d57e997559873a17dac93d
+    baseline: null
+    current:
+      schema_version: 2
+      id: working-b4893ffe92c71c12303a5af831e7f0094027dc4c6f4183ce2c7c521e84f399af
+      digest: sha256:452b6026d0496545c4c6c8356b0ac902cc7f6a4c279f5043564456f846a4cb4c
+      kind: working
+      complete: true
+      modules:
+        - directory: web/web-ui/module-status
+          document:
+            state: documented
+            text: >
+              schema_version: 1
+
+              id: archiview-module-status
+
+              title: Module Status
+
+              kind: module
+
+              extensions:
+                archiview.roles: [ui]
+              purpose: Представлять статус модуля единым набором индикаторов и
+              подписей.
+
+              boundaries:
+                B1: Агрегаты статуса по вложенным модулям вычисляются вне модуля и передаются ему готовыми; модуль только отображает их.
+                B2: Загрузка данных, выбор модуля и навигация не входят в ответственность модуля.
+              invariants:
+                I1: Представление статуса зависит только от переданных данных модуля и не меняет их.
+            format: yaml
+            contract:
+              schema_version: 1
+              id: archiview-module-status
+              title: Module Status
+              kind: module
+              extensions:
+                archiview.roles:
+                  - ui
+              purpose: Представлять статус модуля единым набором индикаторов и подписей.
+              boundaries:
+                B1: Агрегаты статуса по вложенным модулям вычисляются вне модуля и передаются
+                  ему готовыми; модуль только отображает их.
+                B2: Загрузка данных, выбор модуля и навигация не входят в ответственность
+                  модуля.
+              invariants:
+                I1: Представление статуса зависит только от переданных данных модуля и не меняет
+                  их.
+          documentPath: .archiview/modules/archiview-module-status.yaml
+          files:
+            - path: .archiview/modules/archiview-module-status.yaml
+              hash: f9f7c276f84a27003a71463858e9f5536928504d
+              mode: "100644"
+            - path: web/web-ui/module-status/index.ts
+              hash: d39ecc74e31533e7ce284b15c6654eb908aad15e
+              mode: "100644"
+            - path: web/web-ui/module-status/indicators.ts
+              hash: c3ace49a2eedacd5c621d658bb49254433982d10
+              mode: "100644"
+            - path: web/web-ui/module-status/status.ts
+              hash: 8a97deda3f2072071d203e04da88ea684fe3488f
+              mode: "100644"
+          sourceFiles: 3
+          fingerprint: sha256:7cf6400dba17b864c99981ee9b1677a748f0174ab5395854a7a56a3680fa6084
+      facts:
+        - id: sha256:f051e297e7408e0eaee4eb8e593515354621215fd04f89eb81e0ca302ba5ba5c
+          kind: file
+          path: .archiview/modules/archiview-module-status.yaml
+          start_line: 1
+          end_line: 13
+          text: >
+            schema_version: 1
+
+            id: archiview-module-status
+
+            title: Module Status
+
+            kind: module
+
+            extensions:
+              archiview.roles: [ui]
+            purpose: Представлять статус модуля единым набором индикаторов и
+            подписей.
+
+            boundaries:
+              B1: Агрегаты статуса по вложенным модулям вычисляются вне модуля и передаются ему готовыми; модуль только отображает их.
+              B2: Загрузка данных, выбор модуля и навигация не входят в ответственность модуля.
+            invariants:
+              I1: Представление статуса зависит только от переданных данных модуля и не меняет их.
+        - id: sha256:cdc36eeefd8c99b42475af1457b75429941a12b59d3ea7110dcc29d20fda9c88
+          kind: file
+          path: web/web-ui/module-status/index.ts
+          start_line: 1
+          end_line: 4
+          text: >
+            export { moduleStatusIndicators } from "./indicators.js";
+
+            export { moduleFindingCount, ownModuleStatus } from "./status.js";
+
+            export type { ModuleStatusSource, ModuleStatusView } from
+            "./status.js";
+        - id: sha256:e37a14b428d4ff0536c638910920345bfb7be2cfa6bdf86dcb1ff90225cfcd21
+          kind: file
+          path: web/web-ui/module-status/indicators.ts
+          start_line: 1
+          end_line: 47
+          text: >
+            import type { ModuleStatusView } from "./status.js";
+
+            import { el, findingMarker } from "../views/dom.js";
+
+            import { treeChangeBadges } from "../views/change-status.js";
+
+
+            type ModuleStatusIndicatorInput = Pick<ModuleStatusView,
+              "finding" | "cycle" | "analysis" | "descendantChanges" | "documentState" | "filesStatus" | "contractStatus">;
+
+            /** Builds the single indicator sequence for a module status. */
+
+            export function moduleStatusIndicators(status:
+            ModuleStatusIndicatorInput) {
+              const markers: HTMLElement[] = [];
+              const labels: string[] = [];
+              if (status.finding) {
+                markers.push(findingMarker(status.finding));
+                labels.push(status.finding);
+              }
+              if (status.cycle) {
+                markers.push(findingMarker(status.cycle, "cycle"));
+                labels.push(status.cycle);
+              }
+              if (status.documentState !== "documented") {
+                const title = status.documentState === "missing" ? "Нет контракта модуля" : "Контракт требует исправления";
+                const marker = el("span", "missing-marker", "!");
+                marker.title = title;
+                markers.push(marker);
+                labels.push(title);
+              }
+              if (status.descendantChanges) {
+                const title = "Изменённые вложенные модули";
+                const count = el("span", "descendant-count", status.descendantChanges);
+                count.title = title;
+                markers.push(count);
+                labels.push(title + " · " + status.descendantChanges);
+              }
+              if (status.analysis) {
+                const marker = el("span", "review-marker", "◷");
+                marker.title = status.analysis;
+                marker.setAttribute("role", "img");
+                marker.setAttribute("aria-label", status.analysis);
+                markers.push(marker);
+                labels.push(status.analysis);
+              }
+              const changes = treeChangeBadges(status);
+              markers.push(changes.markers);
+              labels.push(changes.description);
+              return { markers, labels, changeDescription: changes.description };
+            }
+        - id: sha256:d1bae64aa0f4ea7e0a0b29620fe9076d882fc7be56f0a63d3349575e90fff4aa
+          kind: file
+          path: web/web-ui/module-status/status.ts
+          start_line: 1
+          end_line: 47
+          text: >
+            import type { ModuleSummary } from "../view-model/types.js";
+
+            import { moduleAnalysisStatus } from "../views/review-status.js";
+
+
+            type FindingCountSource = Pick<ModuleSummary, "analyses"> & {
+              review?: {
+                activeFindings?: number;
+                findings?: number;
+                assessment?: { current?: { verdict?: string } };
+              } | null;
+            };
+
+
+            export type ModuleStatusSource = Pick<ModuleSummary,
+              "analyses" | "analysisApplicable" | "descendantsNeedAnalysis" | "reviewStatus" | "review" |
+              "dependencyCycleCount" | "descendantChanges" | "documentState" | "filesStatus" | "contractStatus">;
+
+            export interface ModuleStatusView {
+              finding?: string;
+              cycle?: string;
+              analysis: string | null;
+              descendantChanges: number;
+              documentState: ModuleSummary["documentState"];
+              filesStatus: ModuleSummary["filesStatus"];
+              contractStatus: ModuleSummary["contractStatus"];
+            }
+
+
+            /** Older summaries may only carry the assessment or the total
+            number of findings. */
+
+            export function moduleFindingCount(module: FindingCountSource) {
+              if (module.analyses) return Object.values(module.analyses).reduce((sum, value) => sum + value.openFindings, 0);
+              return module.review?.activeFindings ?? (module.review?.findings ||
+                Number(module.review?.assessment?.current?.verdict === "violation"));
+            }
+
+
+            /** Computes the module's own status without descendant aggregation.
+            */
+
+            export function ownModuleStatus(module: ModuleStatusSource):
+            ModuleStatusView {
+              const findings = moduleFindingCount(module);
+              const cycles = module.dependencyCycleCount ?? 0;
+              return {
+                finding: findings ? "Открытые замечания модуля · " + findings : undefined,
+                cycle: cycles ? "Циклические зависимости модуля · " + cycles : undefined,
+                analysis: moduleAnalysisStatus(module),
+                descendantChanges: module.descendantChanges,
+                documentState: module.documentState,
+                filesStatus: module.filesStatus,
+                contractStatus: module.contractStatus,
+              };
+            }
+      diagnostics: []
+      evidenceLimitations: []
+      scoped: true
+      observations:
+        archiview-module-status:
+          lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
+          revision: 4
+          composition: 3
+          implementation: 4
+      scope_digest: sha256:9bff01cade11666da20fc488fdefaa9d8a1bb782c8ef7be1891baeac96e62fb2
+    input_digest: sha256:c630d210bf78d3af7f0700a559d42f70a5f44055bc341447887878ce9a68b022
+    result_digest: sha256:d957ffbd7dc4ffde469a20809382184dba7f5aa99392785e30e2622a0bb2f4bc
+    content_digest: sha256:e2b50d612b36dbc0f56aadfd49451302872fb354b16a1e1c1117e0849af9ab6f
+    registration_order: 1138

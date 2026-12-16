@@ -1,8 +1,9 @@
 import type { ChangeStatus, ModuleSummary } from "../view-model/types.js";
-import { byId, el, findingMarker, icon } from "./dom.js";
-import { createTreeChangeTooltip, labels, treeChangeBadges } from "./change-status.js";
+import { byId, el, icon } from "./dom.js";
+import { createTreeChangeTooltip, labels } from "./change-status.js";
 import { roleBadge } from "./role-badge.js";
 import { initializeTreeWidth } from "./tree-layout.js";
+import { moduleStatusIndicators } from "../module-status/index.js";
 
 export type Filter = ChangeStatus | "all";
 export interface ModuleRow {
@@ -127,28 +128,15 @@ export function createTreeView(actions: TreeActions) {
       row.title += "\nРоли по контракту: " + module.roles.map(role => role.id).join(" · ");
     }
     row.append(caret, icon("folder"), label);
-    if (finding) row.append(findingMarker(finding));
-    if (cycle) row.append(findingMarker(cycle, "cycle"));
-    if (module.documentState !== "documented") {
-      const marker = el("span", "missing-marker", "!");
-      marker.title = module.documentState === "missing" ? "Нет контракта модуля" : "Контракт требует исправления";
-      row.append(marker);
-    }
-    if (module.descendantChanges) {
-      const count = el("span", "descendant-count", module.descendantChanges);
-      count.title = "Изменённые вложенные модули";
-      row.append(count);
-    }
-    if (analysis) {
-      const marker = el("span", "review-marker", "◷");
-      marker.title = analysis;
-      marker.setAttribute("role", "img");
-      marker.setAttribute("aria-label", analysis);
-      row.append(marker);
-    }
-    const { markers, description } = treeChangeBadges(module);
-    row.setAttribute("aria-description", description);
-    row.append(markers);
+    const status = moduleStatusIndicators({
+      finding, cycle, analysis,
+      descendantChanges: module.descendantChanges,
+      documentState: module.documentState,
+      filesStatus: module.filesStatus,
+      contractStatus: module.contractStatus,
+    });
+    row.setAttribute("aria-description", status.changeDescription);
+    row.append(...status.markers);
     row.addEventListener("click", event => {
       if (children.length && event.target instanceof Element && event.target.closest("[data-toggle]")) {
         actions.expandModule(module.key, repository);

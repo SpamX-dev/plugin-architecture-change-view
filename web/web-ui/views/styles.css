@@ -478,7 +478,15 @@ dialog p { font-size: 12px; color: #8a9f91; line-height: 1.8; margin-bottom: 25p
   .review-toolbar-label { display: none; }
 }
 .relations-panel {padding: 12px 0}
+.relations-toolbar {display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap}
+.relations-mode-switch {display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 8px; background: #f1f5f2}
+.relations-mode-button {border: 0; border-radius: 5px; background: transparent; color: var(--muted); padding: 7px 14px; font-size: 12px; font-weight: 600}
+.relations-mode-button:hover {color: #254c39}
+.relations-mode-button[aria-pressed="true"] {background: #fff; color: #214536; box-shadow: 0 1px 3px #1c40251c}
 .relations-coverage,.relations-status,.relation-count {color: var(--muted); font-size: 13px}
+.relations-status {margin: 10px 0}
+.relations-content-body {min-width: 0}
+.relation-unavailable {color: var(--muted); text-decoration: underline dotted}
 .relations-group {margin: 16px 0}
 .relations-group h3 {margin: 0 0 8px}
 .relation-peer {border-top: 1px solid var(--border); padding: 5px 0}
@@ -492,3 +500,50 @@ dialog p { font-size: 12px; color: #8a9f91; line-height: 1.8; margin-bottom: 25p
 .relation-source {overflow: auto; max-height: 70vh}
 .relation-source pre {margin: 8px; white-space: pre; width: max-content}
 .relation-source mark {background: #ffe6a6; color: #312714}
+.relations-graph {margin-top: 10px}
+.relations-graph-bar {display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px}
+.relations-graph-hint {margin: 0; color: var(--muted); font-size: 12px}
+.relation-graph-zoom {display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px}
+.relation-graph-zoom-value {display: inline-flex; justify-content: center; min-width: 46px; color: #365045; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 650}
+.relation-graph-zoom-button {min-width: 34px; padding: 5px 8px; font-size: 15px; font-weight: 650; line-height: 1}
+.relation-graph-zoom-button:disabled {cursor: default; opacity: .45}
+.relation-graph-fit {font-size: 11px; padding: 6px 10px}
+.relations-graph-viewport {height: clamp(560px, 68vh, 760px); overflow: auto; border: 1px solid var(--border); border-radius: 12px; background-color: #fafcfa; background-image: radial-gradient(circle at 1px 1px, #e3ebe5 1px, transparent 0); background-size: 22px 22px; scrollbar-width: thin; scrollbar-color: #d7e0d9 transparent}
+.relation-graph-stage {position: relative; margin: 0 auto}
+.relation-graph-world {position: absolute; top: 0; left: 0; transform-origin: 0 0}
+.relation-graph-edges {position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; stroke: none; pointer-events: none}
+.relation-graph-edge {fill: none; stroke: #548e97; stroke-linecap: round; opacity: .68; transition: opacity .12s ease}
+.relation-graph-edge.outgoing {stroke: #4b8d69}
+.relation-graph-edge.is-highlighted {opacity: 1}
+.relation-graph-edges.has-highlight .relation-graph-edge:not(.is-highlighted) {opacity: .16}
+.relation-graph-arrow {stroke: none}
+.relation-graph-arrow.incoming {fill: #548e97}
+.relation-graph-arrow.outgoing {fill: #4b8d69}
+.relation-graph-group {position: absolute; z-index: 2; border: 1px solid #d9e5dc; border-radius: 13px; pointer-events: none}
+.relation-graph-group[data-role="incoming"] {border-color: #d6e6e7}
+.relation-graph-group[data-role="outgoing"] {border-color: #d8e7dc}
+.relation-graph-group[data-role="mutual"] {border-color: #e9dfca}
+.relation-graph-group h3 {position: absolute; top: 11px; left: 16px; right: 16px; margin: 0; overflow: hidden; color: #53695c; font-size: 11px; font-weight: 650; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap}
+.relation-graph-node {position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: stretch; gap: 4px; overflow: hidden; border: 1px solid #d9e5dc; border-left-width: 4px; border-radius: 10px; background: #fff; color: #24332e; padding: 12px 14px; text-align: left; box-shadow: 0 1px 2px #1c472512; pointer-events: auto}
+.relation-graph-node.role-incoming {border-left-color: #58949d}
+.relation-graph-node.role-outgoing {border-left-color: #4d8c67}
+.relation-graph-node.role-mutual {border-left-color: #ab8842}
+.relation-graph-node.is-root {border-left-color: var(--green); background: #f4faf6; box-shadow: 0 3px 12px #1b48251a}
+.relation-graph-node.is-unavailable {border-style: dashed; border-left-style: solid; background: #f7f9f7; opacity: .86}
+button.relation-graph-node {pointer-events: auto; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease}
+button.relation-graph-node:hover {border-color: #9ebfa9; box-shadow: 0 5px 16px #214d351c; transform: translateY(-1px)}
+button.relation-graph-node.role-incoming:hover {border-left-color: #58949d}
+button.relation-graph-node.role-outgoing:hover {border-left-color: #4d8c67}
+button.relation-graph-node.role-mutual:hover {border-left-color: #ab8842}
+.relation-node-name {display: block; overflow: hidden; font-size: 14px; font-weight: 650; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap}
+.relation-node-path {display: block; overflow: hidden; color: var(--muted); font: 10px/1.3 var(--mono); text-overflow: ellipsis; white-space: nowrap}
+.relation-node-status {display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; min-height: 22px}
+.relation-node-status > * {flex: 0 0 auto}
+.relation-graph-node .finding-marker .finding-bug {color: #b55648}
+.relation-graph-node .finding-marker .cycle-bug {color: #25849f}
+.relation-node-meta {display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-top: auto; color: #52695c; font-size: 10.5px; line-height: 1.35}
+.relation-node-meta span {display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+.relation-node-meta .relation-node-unavailable {color: #8a6a2d}
+@media (max-width: 800px) {
+  .relations-graph-viewport {height: 68vh; min-height: 460px}
+}

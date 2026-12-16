@@ -7,7 +7,7 @@ import { renderCompositionIssues, renderReview } from "../views/review.js";
 import { renderDocument, renderHistoricalClause, renderFiles } from "../views/module-document.js";
 import { openFileDiff } from "../views/diff.js";
 import { createAnalysisControls } from "./analysis-controls.js";
-import { createRelationsPanel } from "./relations.js";
+import { createRelationsPanel } from "../relations/index.js";
 import { createClauseEditor } from "./clause-editor.js";
 import { prototypeDialog } from "./prototype-editor.js";
 import { isAnalysisType } from "../../../framework/ai-report/types.js";

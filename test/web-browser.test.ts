@@ -203,7 +203,18 @@ test("module relations build the project, reveal source lines and navigate to th
   await page.getByRole("treeitem").filter({hasText:"Функция браузера"}).click();
   await page.getByRole("tab",{name:"Связи"}).click();
   await page.getByText("Связи ещё не построены для этого снимка.").waitFor();
+  const comparisonRefresh = page.waitForResponse(response => {
+    const url = new URL(response.url());
+    return url.pathname === "/api/comparison" && url.searchParams.get("watch") === "true";
+  });
   await page.getByRole("button",{name:"Построить связи проекта"}).click();
+  await page.getByRole("region",{name:"Граф прямых зависимостей"}).waitFor();
+  // Building relations changes the watched store and refreshes the card. Let that refresh finish
+  // before opening evidence so the assertion does not race with the rerender.
+  await comparisonRefresh;
+  await page.waitForTimeout(500);
+  await page.getByRole("region",{name:"Граф прямых зависимостей"}).waitFor();
+  await page.getByRole("button",{name:"Список",exact:true}).click();
   await page.getByRole("heading", {name: "Использует напрямую · 0"}).waitFor();
   await page.getByRole("heading", {name: "Напрямую используется в · 1"}).waitFor();
   const peer = page.locator(".relation-peer").filter({hasText:"Новый заголовок проекта"});
@@ -219,6 +230,63 @@ test("module relations build the project, reveal source lines and navigate to th
   await peer.getByRole("button",{name:"Новый заголовок проекта"}).click();
   await page.locator("#module-title").getByText("Новый заголовок проекта",{exact:true}).waitFor();
   await page.getByRole("button",{name:"Функция браузера",exact:true}).waitFor();
+});
+
+test("relation graph fills the panel, switches views without reloading and recenters on a neighbor", browserOptions, async t => {
+  const defer = await fixtureCleanup(t);
+  const root = await browserProject(defer);
+  await writeFile(path.join(root, "main.ts"), 'import { feature } from "./src/feature.js";\nexport const result = feature;\n');
+  const app = await createArchiView({ root });
+  const view = await app.getComparison();
+  await app.buildRelations({ view: view.id, path: "." });
+  const page = await (await browserContext(defer)).newPage();
+  let relationRequests = 0;
+  page.on("request", request => {
+    if (new URL(request.url()).pathname === "/api/relations") relationRequests++;
+  });
+  await page.goto(await listen(defer, app.server));
+  await page.getByRole("treeitem").filter({hasText:"Функция браузера"}).click();
+  await page.getByRole("tab",{name:"Связи"}).click();
+  const graph = page.getByRole("region",{name:"Граф прямых зависимостей"});
+  await graph.waitFor();
+  const graphMode = page.locator('[data-relations-mode="graph"]');
+  const listMode = page.locator('[data-relations-mode="list"]');
+  assert.equal(await graphMode.getAttribute("aria-pressed"), "true");
+  assert.equal(await listMode.getAttribute("aria-pressed"), "false");
+  const panelWidth = await page.locator("#document-panel").evaluate(node => node.clientWidth);
+  const graphWidth = await graph.locator(".relations-graph-viewport").evaluate(node => node.clientWidth);
+  assert.ok(graphWidth >= panelWidth - 4, `graph ${graphWidth}px should fill the ${panelWidth}px panel`);
+  const projectNode = graph.getByRole("button",{name:/Новый заголовок проекта/});
+  await projectNode.waitFor();
+  await graph.locator(".relation-graph-node.is-root .tree-change-badges").waitFor();
+  const treeBadges = await page.locator('.tree-row[data-directory="."] .tree-change-badges .tree-change-badge')
+    .evaluateAll(nodes => nodes.map(node => [node.textContent, (node as HTMLElement).dataset.status]));
+  const graphBadges = await projectNode.locator(".tree-change-badges .tree-change-badge")
+    .evaluateAll(nodes => nodes.map(node => [node.textContent, (node as HTMLElement).dataset.status]));
+  assert.deepEqual(graphBadges, treeBadges);
+  assert.match(await projectNode.getAttribute("aria-label") ?? "", /Файлы|Контракт/);
+  const zoomValue = page.locator(".relation-graph-zoom-value");
+  await page.getByRole("button",{name:"Увеличить масштаб"}).click();
+  assert.equal(await zoomValue.textContent(), "110%");
+  assert.equal(relationRequests, 1);
+  await listMode.click();
+  await page.getByRole("heading",{name:"Напрямую используется в · 1"}).waitFor();
+  assert.equal(relationRequests, 1);
+  await graphMode.click();
+  await graph.waitFor();
+  assert.equal(await zoomValue.textContent(), "110%");
+  assert.equal(relationRequests, 1);
+  await projectNode.click();
+  await page.locator("#module-title").getByText("Новый заголовок проекта",{exact:true}).waitFor();
+  await graph.waitFor();
+  await graph.getByRole("button",{name:/Функция браузера/}).waitFor();
+  assert.equal(await graphMode.getAttribute("aria-pressed"), "true");
+  assert.equal(await zoomValue.textContent(), "110%");
+  assert.equal(relationRequests, 2);
+  await page.getByRole("button",{name:"Вписать"}).click();
+  const fitsViewport = await graph.locator(".relations-graph-viewport").evaluate(node =>
+    node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight);
+  assert.equal(fitsViewport, true);
 });
 
 test("implementation and tree flag indexed cycles and clear them when the working snapshot changes", browserOptions, async t => {

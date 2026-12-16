@@ -1,0 +1,830 @@
+schema_version: 3
+kind: module_reviews
+module_id: archiview-relation-graph
+results:
+  implementation:
+    schema_version: 2
+    kind: review
+    module_id: archiview-relation-graph
+    project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
+    review_id: review-058da7cb-bc85-4e9f-a884-85fddc055f48
+    check_hash: 2d8a6ceb8c6d707d1e77a28ceb92c3c246d1a9fef9d07fa1dc97c912b5a2e476
+    check_manifest:
+      domain: archiview/module-check/v1
+      project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
+      module_id: archiview-relation-graph
+      baseline: null
+      current:
+        exists: true
+        directory: web/web-ui/relation-graph
+        self_digest: sha256:0f8149c66c068b25a28ef5bf19608dd4e1fd1477f0126a82e83b8331b3f308cb
+        subtree_digest: sha256:cb2284da9beab9fd518c3c492417936893cc0923f0b2f4c074291617368a0f68
+      analyzer:
+        name: archiview-structure
+        version: 1.1.0
+        config_digest: sha256:d4208fd53122193eb2daea0c208071c378c8d7635a8b73431fec88a63f5cd518
+    analysis_kind: semantic
+    format: native-v2
+    inputs:
+      schema_version: 1
+      scope: self
+      contract_scope: own
+      current:
+        exists: true
+        state:
+          normalization: archiview/module-state/v1
+          module_id: archiview-relation-graph
+          directory: web/web-ui/relation-graph
+          own_files:
+            - path: web/web-ui/relation-graph/build.ts
+              digest: sha256:4a050aa6a5b749b17afb3f7c9dfbc7b89029daf5ec182c8d6d12b19b012bfc33
+              normalization: text-lf/v1
+            - path: web/web-ui/relation-graph/index.ts
+              digest: sha256:1c72df69a6cb022906a07010c6a35c73ddc54d5ef69dfafa58c4da64f2b9add3
+              normalization: text-lf/v1
+            - path: web/web-ui/relation-graph/layout.ts
+              digest: sha256:e07fc71b0b61c59807409eb9176c224afc2c9f313ae1b817e0829798ce19b379
+              normalization: text-lf/v1
+            - path: web/web-ui/relation-graph/schema.ts
+              digest: sha256:36c821d37ab82bd0afe84f6f77506f82a955e43234c1bfa3fd8bd2fc92c2769c
+              normalization: text-lf/v1
+          contract:
+            id: archiview-relation-graph
+            kind: module
+            purpose: Строить граф ближайшего окружения выбранного узла и вычислять его
+              слоистую раскладку.
+            boundaries:
+              B1: Принимать готовые входящие и исходящие связи; загрузка данных, выбор узла и
+                знание предметной области модулей в ответственность не входят.
+              B2: Не отвечать за содержимое карточек, статусы, доступность узлов и масштаб.
+            invariants:
+              I1: Взаимный сосед представлен одним узлом с двумя направленными рёбрами;
+                односторонние связи сохраняются раздельно.
+              I2: Раскладка детерминирована для одного и того же графа.
+          children: []
+        complete: true
+        dependencies: []
+        dependency_coverage:
+          status: complete
+          potential_influence: []
+      baseline: null
+      baseline_identity: null
+      current_digest: sha256:71cc34eb13993f12e5d0b64e9514b43fcc1c2f277929639a7f8675c0a151bf2f
+      change_digest: sha256:c7e4415243f57263369c04043c0fe1d9c4933b5aa0715d6b86a530d2351de728
+    report:
+      schema_version: 1
+      id: review-058da7cb-bc85-4e9f-a884-85fddc055f48
+      module:
+        id: archiview-relation-graph
+        baseline_path: null
+        current_path: web/web-ui/relation-graph
+      comparison:
+        baseline: null
+        current:
+          id: working-ec2b880c58f65ccd9fba63d61637e8f56addbb1b234a550ee50f82d207a092ed
+          digest: sha256:c0472f7eab5f1123d0df016e6851c50b1cefaaf5517a4c9da76a710ca936659d
+      analysis:
+        created_at: 2026-12-16T12:06:44.836Z
+        analyzer:
+          name: archiview-implementation
+          version: "1"
+          config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
+        input_digest: sha256:9932262be8ddf6f7ac03c71c26c452344c0beb4285b068a2897472b990fe11c5
+        scope: module
+        coverage:
+          status: complete
+          limitations: []
+        model:
+          provider: DeepSeek
+          id: deepseek-flash
+        prompt_digest: sha256:152a6a3e4d8c9857dc2d263c06de2479e71db261a4cce5dca17e230e75a1fe86
+      observed:
+        baseline: null
+        current:
+          summary: "Собственный код модуля (4 файла) реализует два шага: build.ts строит
+            граф ближайшего окружения из переданных focus/incoming/outgoing,
+            объединяя взаимных соседей и формируя направленные рёбра, а
+            layout.ts вычисляет детерминированную слоистую раскладку по
+            фиксированным полосам (входящие слева, выбранный узел в центре,
+            исходящие справа, взаимные сверху). schema.ts описывает только
+            структуру такого графа, index.ts публикует API."
+          responsibilities:
+            - text: "Строить граф ближайшего окружения из готовых списков связей: объединять
+                входящие и исходящие записи по id, суммировать counts по
+                направлениям, назначать роли root, mutual, incoming и outgoing,
+                формировать отдельные направленные рёбра incoming:<id> и
+                outgoing:<id>, сортировать узлы по роли, подписи и id, а рёбра
+                по id; входные данные не изменяются."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:04bf92e30035a3e257404c5796076903749e9844ffda989c545a0a08ac63c0ae
+                - snapshot: current
+                  fact_id: sha256:d0900bb5b32fcdb1d1d4de7f0ea837bc3bb340c79b8a92eef752d68ef419cafe
+            - text: "Вычислять слоистую раскладку без обращения к DOM: располагать входящих
+                соседей отдельной колонкой слева от выбранного узла, исходящих —
+                справа, взаимных — над ним; строить группы с подписями,
+                координаты и размеры узлов, опорные точки и кривые Безье рёбер,
+                вес рёбер (weight) по count и итоговые размеры области."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:2780fd71978176d94c439374f5f5c2b0e756ad4fa9c65bccd1a5de4ca7e9cc4d
+            - text: Публиковать через index.ts функции buildFocusedGraph и layoutFocusedGraph,
+                константы размеров узла и типы FocusedGraph*, а в schema.ts
+                ограничивать вход только полями focus, incoming и outgoing без
+                предметных данных модулей.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:0ef25ea0040f95048c1d22ffaba62fcfb8ff721b82744c424b8cd9b7ff5e7f73
+                - snapshot: current
+                  fact_id: sha256:d0900bb5b32fcdb1d1d4de7f0ea837bc3bb340c79b8a92eef752d68ef419cafe
+      checks:
+        - id: check-1
+          contract:
+            snapshot: current
+            module_id: archiview-relation-graph
+            section: purpose
+            id: purpose
+          subject: current
+          verdict: consistent
+          explanation: "Назначение — строить граф ближайшего окружения выбранного узла и
+            вычислять его слоистую раскладку — реализовано. buildFocusedGraph
+            принимает focus и готовые списки incoming/outgoing, создаёт корневой
+            узел, по одному узлу на каждого соседа (роли mutual, incoming,
+            outgoing) и направленные рёбра; других источников данных у функции
+            нет. layoutFocusedGraph по построенному графу вычисляет полосы:
+            входящие соседи слева от корня, исходящие справа, взаимные над
+            корнем; для них строятся группы, координаты и размеры узлов, опорные
+            точки и кривые Безье рёбер, вес рёбер (weight) по count и итоговые
+            размеры области. index.ts экспортирует обе функции, константы
+            размеров и весь публичный набор типов. Назначение покрывает обе
+            части контракта; посторонних обязанностей вне построения графа и
+            раскладки не обнаружено."
+          evidence:
+            - snapshot: current
+              fact_id: sha256:04bf92e30035a3e257404c5796076903749e9844ffda989c545a0a08ac63c0ae
+            - snapshot: current
+              fact_id: sha256:2780fd71978176d94c439374f5f5c2b0e756ad4fa9c65bccd1a5de4ca7e9cc4d
+            - snapshot: current
+              fact_id: sha256:0ef25ea0040f95048c1d22ffaba62fcfb8ff721b82744c424b8cd9b7ff5e7f73
+        - id: check-2
+          contract:
+            snapshot: current
+            module_id: archiview-relation-graph
+            section: boundaries
+            id: B1
+          subject: current
+          verdict: consistent
+          explanation: "Граница B1 соблюдена. FocusedGraphInput в schema.ts содержит
+            только focus {id,label} и готовые списки incoming/outgoing;
+            комментарий фиксирует, что вход описывает лишь ближайшее окружение.
+            buildFocusedGraph читает только переданные массивы: не загружает
+            данные из файлов или сети, не выбирает узел (focus приходит готовым)
+            и не знает предметной области модулей — id, label и count трактуются
+            как непрозрачные значения, без каталогов, статусов, типов модулей
+            или навигации. layoutFocusedGraph работает только с переданным
+            FocusedGraph; импорты обоих файлов ограничены ./schema.js, внешних
+            источников данных и UI-состояния нет."
+          evidence:
+            - snapshot: current
+              fact_id: sha256:d0900bb5b32fcdb1d1d4de7f0ea837bc3bb340c79b8a92eef752d68ef419cafe
+            - snapshot: current
+              fact_id: sha256:04bf92e30035a3e257404c5796076903749e9844ffda989c545a0a08ac63c0ae
+            - snapshot: current
+              fact_id: sha256:2780fd71978176d94c439374f5f5c2b0e756ad4fa9c65bccd1a5de4ca7e9cc4d
+        - id: check-3
+          contract:
+            snapshot: current
+            module_id: archiview-relation-graph
+            section: boundaries
+            id: B2
+          subject: current
+          verdict: consistent
+          explanation: "Граница B2 соблюдена. Модуль не отвечает за содержимое карточек,
+            статусы, доступность узлов и масштаб: schema.ts и build.ts описывают
+            только структуру графа (id, label, роль, счётчики
+            incomingCount/outgoingCount, direction, count), а layout.ts — только
+            геометрию (box, groups, path, weight, width/height). DOM не
+            создаётся и не читается, статусы и доступность не вычисляются,
+            элементов управления масштабом и состояния зума нет. Константы
+            FOCUSED_GRAPH_NODE_WIDTH/HEIGHT и итоговые width/height относятся к
+            геометрии раскладки, а не к масштабу отображения; рендер карточек и
+            масштабирование остаются вне модуля."
+          evidence:
+            - snapshot: current
+              fact_id: sha256:d0900bb5b32fcdb1d1d4de7f0ea837bc3bb340c79b8a92eef752d68ef419cafe
+            - snapshot: current
+              fact_id: sha256:04bf92e30035a3e257404c5796076903749e9844ffda989c545a0a08ac63c0ae
+            - snapshot: current
+              fact_id: sha256:2780fd71978176d94c439374f5f5c2b0e756ad4fa9c65bccd1a5de4ca7e9cc4d
+        - id: check-4
+          contract:
+            snapshot: current
+            module_id: archiview-relation-graph
+            section: invariants
+            id: I1
+          subject: current
+          verdict: consistent
+          explanation: "Инвариант I1 соблюдён для готовых (агрегированных) списков связей.
+            buildFocusedGraph складывает всех соседей в Map по id: сосед,
+            пришедший и в outgoing, и во incoming, получает role 'mutual' и
+            представлен одним узлом с суммарными incomingCount/outgoingCount.
+            Рёбра строятся раздельно из каждого списка: для outgoing — id
+            outgoing:<id>, from focus.id, to peer.id; для incoming — id
+            incoming:<id>, from peer.id, to focus.id; поэтому у взаимного соседа
+            ровно два направленных ребра с разными id. Сосед только из одного
+            списка получает роль incoming или outgoing и единственное ребро
+            своего направления; односторонние связи не сливаются.
+            layoutFocusedGraph отдельно маршрутизирует
+            mutualIncoming/mutualOutgoing и sideIncoming/sideOutgoing, сохраняя
+            оба направления."
+          evidence:
+            - snapshot: current
+              fact_id: sha256:04bf92e30035a3e257404c5796076903749e9844ffda989c545a0a08ac63c0ae
+            - snapshot: current
+              fact_id: sha256:2780fd71978176d94c439374f5f5c2b0e756ad4fa9c65bccd1a5de4ca7e9cc4d
+        - id: check-5
+          contract:
+            snapshot: current
+            module_id: archiview-relation-graph
+            section: invariants
+            id: I2
+          subject: current
+          verdict: consistent
+          explanation: "Инвариант I2 соблюдён. layoutFocusedGraph не читает DOM, время,
+            случайность и внешнее изменяемое состояние: размеры и отступы заданы
+            константами, позиции и группы выводятся из структуры графа. Узлы
+            сортируются (root первым, затем по label и id), рёбра в каждой
+            группе — по координатам источника/цели; buildFocusedGraph также
+            сортирует узлы по роли, label и id, а рёбра по id, поэтому повторный
+            вызов на одном и том же графе даёт тот же результат. Комментарий
+            функции фиксирует стабильность позиций между рендерами. Оговорка:
+            сравнение подписей идёт через localeCompare без явной локали,
+            поэтому порядок зависит от локали среды; в пределах одного окружения
+            для одного и того же графа раскладка детерминирована."
+          evidence:
+            - snapshot: current
+              fact_id: sha256:2780fd71978176d94c439374f5f5c2b0e756ad4fa9c65bccd1a5de4ca7e9cc4d
+            - snapshot: current
+              fact_id: sha256:04bf92e30035a3e257404c5796076903749e9844ffda989c545a0a08ac63c0ae
+      findings: []
+      assessment:
+        current:
+          verdict: consistent
+          summary: "Собственный код модуля соответствует контракту: строит граф ближайшего
+            окружения из готовых входящих и исходящих связей, объединяя взаимных
+            соседей в один узел с двумя направленными рёбрами и сохраняя
+            односторонние связи раздельно, и вычисляет детерминированную
+            слоистую раскладку фиксированных полос без DOM, загрузки данных,
+            выбора узла, предметных знаний, содержимого карточек, статусов,
+            доступности и масштаба. Подтверждённых нарушений назначения, границ
+            B1–B2 и инвариантов I1–I2 не выявлено; замечаний нет."
+        change:
+          verdict: not_applicable
+          summary: Первый анализ без базового снимка.
+    manifest:
+      schema_version: 1
+      comparison:
+        baseline: null
+        current:
+          id: working-ec2b880c58f65ccd9fba63d61637e8f56addbb1b234a550ee50f82d207a092ed
+          digest: sha256:c0472f7eab5f1123d0df016e6851c50b1cefaaf5517a4c9da76a710ca936659d
+      module:
+        id: archiview-relation-graph
+        baseline_path: null
+        current_path: web/web-ui/relation-graph
+      analyzer:
+        name: archiview-implementation
+        version: "1"
+        config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
+      scope: module
+      clause_format: purpose
+      contract_scope: own
+      contracts:
+        baseline: []
+        current:
+          - reference:
+              snapshot: current
+              module_id: archiview-relation-graph
+              section: purpose
+              id: purpose
+            text: Строить граф ближайшего окружения выбранного узла и вычислять его слоистую
+              раскладку.
+          - reference:
+              snapshot: current
+              module_id: archiview-relation-graph
+              section: boundaries
+              id: B1
+            text: Принимать готовые входящие и исходящие связи; загрузка данных, выбор узла
+              и знание предметной области модулей в ответственность не входят.
+          - reference:
+              snapshot: current
+              module_id: archiview-relation-graph
+              section: boundaries
+              id: B2
+            text: Не отвечать за содержимое карточек, статусы, доступность узлов и масштаб.
+          - reference:
+              snapshot: current
+              module_id: archiview-relation-graph
+              section: invariants
+              id: I1
+            text: Взаимный сосед представлен одним узлом с двумя направленными рёбрами;
+              односторонние связи сохраняются раздельно.
+          - reference:
+              snapshot: current
+              module_id: archiview-relation-graph
+              section: invariants
+              id: I2
+            text: Раскладка детерминирована для одного и того же графа.
+      instructions: Проверь соответствие собственного исходного кода модуля его
+        назначению, границам и инвариантам. Укажи фактические обязанности и
+        подтверди выводы сохранёнными фактами исходных файлов. Для отсутствующей
+        реализации оцени, что требует контракт. Композиция детей и контракты
+        предков в эту проверку не входят.
+      context: {}
+      analysis_type: implementation
+      source_snapshot:
+        id: working-ec2b880c58f65ccd9fba63d61637e8f56addbb1b234a550ee50f82d207a092ed
+        digest: sha256:ec2b880c58f65ccd9fba63d61637e8f56addbb1b234a550ee50f82d207a092ed
+      source_head: 232ab1bb52d11277daa30f1734754893cd78f3ce
+      source_captured_at: 2026-12-16T12:06:44.751Z
+      review_scope: self
+      model:
+        provider: DeepSeek
+        id: deepseek-flash
+      prompt_digest: sha256:152a6a3e4d8c9857dc2d263c06de2479e71db261a4cce5dca17e230e75a1fe86
+    baseline: null
+    current:
+      schema_version: 2
+      id: working-ec2b880c58f65ccd9fba63d61637e8f56addbb1b234a550ee50f82d207a092ed
+      digest: sha256:c0472f7eab5f1123d0df016e6851c50b1cefaaf5517a4c9da76a710ca936659d
+      kind: working
+      complete: true
+      modules:
+        - directory: web/web-ui/relation-graph
+          document:
+            state: documented
+            text: >
+              schema_version: 1
+
+              id: archiview-relation-graph
+
+              title: Relation Graph
+
+              kind: module
+
+              purpose: Строить граф ближайшего окружения выбранного узла и
+              вычислять его слоистую раскладку.
+
+              boundaries:
+                B1: Принимать готовые входящие и исходящие связи; загрузка данных, выбор узла и знание предметной области модулей в ответственность не входят.
+                B2: Не отвечать за содержимое карточек, статусы, доступность узлов и масштаб.
+              invariants:
+                I1: Взаимный сосед представлен одним узлом с двумя направленными рёбрами; односторонние связи сохраняются раздельно.
+                I2: Раскладка детерминирована для одного и того же графа.
+            format: yaml
+            contract:
+              schema_version: 1
+              id: archiview-relation-graph
+              title: Relation Graph
+              kind: module
+              purpose: Строить граф ближайшего окружения выбранного узла и вычислять его
+                слоистую раскладку.
+              boundaries:
+                B1: Принимать готовые входящие и исходящие связи; загрузка данных, выбор узла и
+                  знание предметной области модулей в ответственность не входят.
+                B2: Не отвечать за содержимое карточек, статусы, доступность узлов и масштаб.
+              invariants:
+                I1: Взаимный сосед представлен одним узлом с двумя направленными рёбрами;
+                  односторонние связи сохраняются раздельно.
+                I2: Раскладка детерминирована для одного и того же графа.
+          documentPath: .archiview/modules/archiview-relation-graph.yaml
+          files:
+            - path: .archiview/modules/archiview-relation-graph.yaml
+              hash: 7f0fb4367ecc7eec112a66f61e50d5b60cf280f3
+              mode: "100644"
+            - path: web/web-ui/relation-graph/build.ts
+              hash: 047bbe3cc1a0b0aecf25116a7d6ab1e2b2296304
+              mode: "100644"
+            - path: web/web-ui/relation-graph/index.ts
+              hash: 2398d86a232e6ebf087cf6f2c7ae1bf8d0eb5247
+              mode: "100644"
+            - path: web/web-ui/relation-graph/layout.ts
+              hash: e08e794dbb08dfb69dee94add632a3434f9e707a
+              mode: "100644"
+            - path: web/web-ui/relation-graph/schema.ts
+              hash: b307e3ccfd5a5f531551237e00d6754ac1f137b8
+              mode: "100644"
+          sourceFiles: 4
+          fingerprint: sha256:8b107f59eb861038d5491fa0ca177d7108b95005973898d24691bcd779eced7e
+      facts:
+        - id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
+          kind: file
+          path: .archiview/modules/archiview-relation-graph.yaml
+          start_line: 1
+          end_line: 12
+          text: >
+            schema_version: 1
+
+            id: archiview-relation-graph
+
+            title: Relation Graph
+
+            kind: module
+
+            purpose: Строить граф ближайшего окружения выбранного узла и
+            вычислять его слоистую раскладку.
+
+            boundaries:
+              B1: Принимать готовые входящие и исходящие связи; загрузка данных, выбор узла и знание предметной области модулей в ответственность не входят.
+              B2: Не отвечать за содержимое карточек, статусы, доступность узлов и масштаб.
+            invariants:
+              I1: Взаимный сосед представлен одним узлом с двумя направленными рёбрами; односторонние связи сохраняются раздельно.
+              I2: Раскладка детерминирована для одного и того же графа.
+        - id: sha256:04bf92e30035a3e257404c5796076903749e9844ffda989c545a0a08ac63c0ae
+          kind: file
+          path: web/web-ui/relation-graph/build.ts
+          start_line: 1
+          end_line: 60
+          text: >
+            import type {
+              FocusedGraph,
+              FocusedGraphEdge,
+              FocusedGraphInput,
+              FocusedGraphNode,
+              FocusedGraphNodeRole,
+            } from "./schema.js";
+
+
+            const roleOrder: Record<FocusedGraphNodeRole, number> = { root: 0,
+            mutual: 1, incoming: 2, outgoing: 3 };
+
+
+            function compareNodes(left: FocusedGraphNode, right:
+            FocusedGraphNode) {
+              return roleOrder[left.role] - roleOrder[right.role] ||
+                left.label.localeCompare(right.label) || left.id.localeCompare(right.id);
+            }
+
+
+            function labelOrId(label: string, id: string) {
+              return label.trim() || id;
+            }
+
+
+            /** Builds a graph only from the supplied neighborhood and never
+            mutates the input. */
+
+            export function buildFocusedGraph(input: FocusedGraphInput):
+            FocusedGraph {
+              const peers = new Map<string, { label: string; incoming: number; outgoing: number }>();
+              for (const peer of input.outgoing) {
+                const entry = peers.get(peer.id) ?? { label: labelOrId(peer.label, peer.id), incoming: 0, outgoing: 0 };
+                entry.outgoing += peer.count;
+                peers.set(peer.id, entry);
+              }
+              for (const peer of input.incoming) {
+                const entry = peers.get(peer.id) ?? { label: labelOrId(peer.label, peer.id), incoming: 0, outgoing: 0 };
+                entry.incoming += peer.count;
+                peers.set(peer.id, entry);
+              }
+              const root: FocusedGraphNode = {
+                id: input.focus.id,
+                label: labelOrId(input.focus.label, input.focus.id),
+                role: "root",
+                incomingCount: input.incoming.reduce((total, peer) => total + peer.count, 0),
+                outgoingCount: input.outgoing.reduce((total, peer) => total + peer.count, 0),
+              };
+              const nodes = [root, ...Array.from(peers, ([id, peer]) => ({
+                id,
+                label: peer.label,
+                role: peer.incoming > 0 && peer.outgoing > 0 ? "mutual" as const
+                  : peer.incoming > 0 ? "incoming" as const : "outgoing" as const,
+                incomingCount: peer.incoming,
+                outgoingCount: peer.outgoing,
+              }))].sort(compareNodes);
+              const edges: FocusedGraphEdge[] = [
+                ...input.outgoing.map(peer => ({
+                  id: "outgoing:" + peer.id, from: input.focus.id, to: peer.id,
+                  direction: "outgoing" as const, count: peer.count,
+                })),
+                ...input.incoming.map(peer => ({
+                  id: "incoming:" + peer.id, from: peer.id, to: input.focus.id,
+                  direction: "incoming" as const, count: peer.count,
+                })),
+              ].sort((left, right) => left.id.localeCompare(right.id));
+              return { nodes, edges };
+            }
+        - id: sha256:0ef25ea0040f95048c1d22ffaba62fcfb8ff721b82744c424b8cd9b7ff5e7f73
+          kind: file
+          path: web/web-ui/relation-graph/index.ts
+          start_line: 1
+          end_line: 21
+          text: |
+            export { buildFocusedGraph } from "./build.js";
+            export {
+              layoutFocusedGraph,
+              FOCUSED_GRAPH_NODE_HEIGHT,
+              FOCUSED_GRAPH_NODE_WIDTH,
+              type FocusedGraphBox,
+              type FocusedGraphEdgeLayout,
+              type FocusedGraphGroupLayout,
+              type FocusedGraphLayout,
+              type FocusedGraphNodeLayout,
+            } from "./layout.js";
+            export type {
+              FocusedGraph,
+              FocusedGraphEdge,
+              FocusedGraphEdgeDirection,
+              FocusedGraphInput,
+              FocusedGraphNode,
+              FocusedGraphNodeRole,
+              FocusedGraphPeerInput,
+            } from "./schema.js";
+        - id: sha256:2780fd71978176d94c439374f5f5c2b0e756ad4fa9c65bccd1a5de4ca7e9cc4d
+          kind: file
+          path: web/web-ui/relation-graph/layout.ts
+          start_line: 1
+          end_line: 187
+          text: >
+            import type {
+              FocusedGraph,
+              FocusedGraphEdge,
+              FocusedGraphNode,
+              FocusedGraphNodeRole,
+            } from "./schema.js";
+
+
+            export const FOCUSED_GRAPH_NODE_WIDTH = 232;
+
+            export const FOCUSED_GRAPH_NODE_HEIGHT = 132;
+
+
+            const NODE_GAP = 16;
+
+            const GROUP_PADDING = 16;
+
+            const CAPTION_SPACE = 40;
+
+            const LANE_GAP = 60;
+
+            const MUTUAL_GAP = 64;
+
+            const WORLD_PADDING = 24;
+
+            const MIN_WORLD_WIDTH = 900;
+
+            const MIN_WORLD_HEIGHT = 560;
+
+            const ROOT_ANCHOR_PADDING = 22;
+
+
+            export interface FocusedGraphBox { x: number; y: number; width:
+            number; height: number }
+
+            export interface FocusedGraphNodeLayout extends FocusedGraphNode {
+            box: FocusedGraphBox }
+
+            export interface FocusedGraphGroupLayout { role:
+            Exclude<FocusedGraphNodeRole, "root">; box: FocusedGraphBox }
+
+            export interface FocusedGraphEdgeLayout extends FocusedGraphEdge {
+            path: string; weight: number }
+
+            export interface FocusedGraphLayout {
+              width: number;
+              height: number;
+              nodes: FocusedGraphNodeLayout[];
+              groups: FocusedGraphGroupLayout[];
+              edges: FocusedGraphEdgeLayout[];
+            }
+
+
+            interface Point { x: number; y: number }
+
+
+            function stackHeight(count: number) {
+              return count ? count * FOCUSED_GRAPH_NODE_HEIGHT + (count - 1) * NODE_GAP : 0;
+            }
+
+
+            function round(value: number) {
+              return Math.round(value * 10) / 10;
+            }
+
+
+            function curve(from: Point, to: Point, axis: "horizontal" |
+            "vertical") {
+              const control = axis === "horizontal"
+                ? { a: { x: from.x + (to.x - from.x) * 0.5, y: from.y }, b: { x: to.x - (to.x - from.x) * 0.5, y: to.y } }
+                : { a: { x: from.x, y: from.y + (to.y - from.y) * 0.5 }, b: { x: to.x, y: to.y - (to.y - from.y) * 0.5 } };
+              return `M ${round(from.x)} ${round(from.y)} C ${round(control.a.x)} ${round(control.a.y)}, ` +
+                `${round(control.b.x)} ${round(control.b.y)}, ${round(to.x)} ${round(to.y)}`;
+            }
+
+
+            function spread(start: number, span: number, count: number, index:
+            number) {
+              return start + span * (index + 1) / (count + 1);
+            }
+
+
+            /** Builds the fixed-lane layout without reading the DOM, so
+            positions are stable across renders. */
+
+            export function layoutFocusedGraph(graph: FocusedGraph):
+            FocusedGraphLayout {
+              const root = graph.nodes.find(node => node.role === "root");
+              if (!root) return { width: MIN_WORLD_WIDTH, height: MIN_WORLD_HEIGHT, nodes: [], groups: [], edges: [] };
+              const sortedNodes = [...graph.nodes].sort((left, right) =>
+                (left.role === "root" ? 0 : 1) - (right.role === "root" ? 0 : 1) ||
+                left.label.localeCompare(right.label) || left.id.localeCompare(right.id));
+              const incoming = sortedNodes.filter(node => node.role === "incoming");
+              const outgoing = sortedNodes.filter(node => node.role === "outgoing");
+              const mutual = sortedNodes.filter(node => node.role === "mutual");
+              const incomingHeight = stackHeight(incoming.length);
+              const outgoingHeight = stackHeight(outgoing.length);
+              const incomingWidth = incoming.length ? FOCUSED_GRAPH_NODE_WIDTH + 2 * GROUP_PADDING : 0;
+              const outgoingWidth = outgoing.length ? FOCUSED_GRAPH_NODE_WIDTH + 2 * GROUP_PADDING : 0;
+              const incomingGroupHeight = incoming.length ? CAPTION_SPACE + incomingHeight + GROUP_PADDING : 0;
+              const outgoingGroupHeight = outgoing.length ? CAPTION_SPACE + outgoingHeight + GROUP_PADDING : 0;
+              const mainHeight = Math.max(FOCUSED_GRAPH_NODE_HEIGHT, incomingGroupHeight, outgoingGroupHeight);
+              const rootX = incoming.length ? incomingWidth + LANE_GAP : 0;
+              const outgoingX = rootX + FOCUSED_GRAPH_NODE_WIDTH + LANE_GAP;
+              const mainWidth = (incoming.length ? incomingWidth + LANE_GAP : 0) + FOCUSED_GRAPH_NODE_WIDTH +
+                (outgoing.length ? LANE_GAP + outgoingWidth : 0);
+              const rootY = (mainHeight - FOCUSED_GRAPH_NODE_HEIGHT) / 2;
+              const incomingY = (mainHeight - incomingGroupHeight) / 2;
+              const outgoingY = (mainHeight - outgoingGroupHeight) / 2;
+              const nodes = new Map<string, FocusedGraphNodeLayout>();
+              nodes.set(root.id, {
+                ...root, box: { x: rootX, y: rootY, width: FOCUSED_GRAPH_NODE_WIDTH, height: FOCUSED_GRAPH_NODE_HEIGHT },
+              });
+              const groups: FocusedGraphGroupLayout[] = [];
+              if (incoming.length) {
+                groups.push({ role: "incoming", box: { x: 0, y: incomingY, width: incomingWidth, height: incomingGroupHeight } });
+                incoming.forEach((node, index) => nodes.set(node.id, {
+                  ...node, box: {
+                    x: GROUP_PADDING, y: incomingY + CAPTION_SPACE + index * (FOCUSED_GRAPH_NODE_HEIGHT + NODE_GAP),
+                    width: FOCUSED_GRAPH_NODE_WIDTH, height: FOCUSED_GRAPH_NODE_HEIGHT,
+                  },
+                }));
+              }
+              if (outgoing.length) {
+                groups.push({ role: "outgoing", box: { x: outgoingX, y: outgoingY, width: outgoingWidth, height: outgoingGroupHeight } });
+                outgoing.forEach((node, index) => nodes.set(node.id, {
+                  ...node, box: {
+                    x: outgoingX + GROUP_PADDING, y: outgoingY + CAPTION_SPACE + index * (FOCUSED_GRAPH_NODE_HEIGHT + NODE_GAP),
+                    width: FOCUSED_GRAPH_NODE_WIDTH, height: FOCUSED_GRAPH_NODE_HEIGHT,
+                  },
+                }));
+              }
+              const mutualContentWidth = mutual.length ? mutual.length * FOCUSED_GRAPH_NODE_WIDTH + (mutual.length - 1) * NODE_GAP : 0;
+              const mutualWidth = mutualContentWidth + 2 * GROUP_PADDING;
+              const mutualHeight = mutual.length ? CAPTION_SPACE + FOCUSED_GRAPH_NODE_HEIGHT + GROUP_PADDING : 0;
+              const mutualX = rootX + FOCUSED_GRAPH_NODE_WIDTH / 2 - mutualWidth / 2;
+              const mutualY = -(MUTUAL_GAP + mutualHeight);
+              if (mutual.length) {
+                groups.push({ role: "mutual", box: { x: mutualX, y: mutualY, width: mutualWidth, height: mutualHeight } });
+                mutual.forEach((node, index) => nodes.set(node.id, {
+                  ...node, box: {
+                    x: mutualX + GROUP_PADDING + index * (FOCUSED_GRAPH_NODE_WIDTH + NODE_GAP),
+                    y: mutualY + CAPTION_SPACE,
+                    width: FOCUSED_GRAPH_NODE_WIDTH, height: FOCUSED_GRAPH_NODE_HEIGHT,
+                  },
+                }));
+              }
+              const minX = Math.min(0, ...groups.map(group => group.box.x));
+              const maxX = Math.max(mainWidth, ...groups.map(group => group.box.x + group.box.width));
+              const minY = Math.min(0, ...groups.map(group => group.box.y));
+              const maxY = Math.max(mainHeight, ...groups.map(group => group.box.y + group.box.height));
+              const contentWidth = maxX - minX;
+              const contentHeight = maxY - minY;
+              const width = Math.max(MIN_WORLD_WIDTH, contentWidth + 2 * WORLD_PADDING);
+              const height = Math.max(MIN_WORLD_HEIGHT, contentHeight + 2 * WORLD_PADDING);
+              const shiftX = (width - contentWidth) / 2 - minX;
+              const shiftY = (height - contentHeight) / 2 - minY;
+              const positioned = Array.from(nodes.values(), node => ({
+                ...node, box: { ...node.box, x: node.box.x + shiftX, y: node.box.y + shiftY },
+              }));
+              const rootLayout = positioned.find(node => node.role === "root")!;
+              const byId = new Map(positioned.map(node => [node.id, node]));
+              const edgeLayouts: FocusedGraphEdgeLayout[] = [];
+              const sideIncoming = graph.edges.filter(edge => edge.direction === "incoming" &&
+                byId.get(edge.from)?.role === "incoming" && edge.to === root.id);
+              const sideOutgoing = graph.edges.filter(edge => edge.direction === "outgoing" &&
+                edge.from === root.id && byId.get(edge.to)?.role === "outgoing");
+              const mutualIncoming = graph.edges.filter(edge => edge.direction === "incoming" &&
+                byId.get(edge.from)?.role === "mutual" && edge.to === root.id);
+              const mutualOutgoing = graph.edges.filter(edge => edge.direction === "outgoing" &&
+                edge.from === root.id && byId.get(edge.to)?.role === "mutual");
+              const rootLeftStart = rootLayout.box.x;
+              const rootRightStart = rootLayout.box.x + rootLayout.box.width;
+              const rootAnchorHeight = rootLayout.box.height - 2 * ROOT_ANCHOR_PADDING;
+              const rootTopLeftStart = rootLayout.box.x + ROOT_ANCHOR_PADDING;
+              const rootTopLeftSpan = rootLayout.box.width / 2 - ROOT_ANCHOR_PADDING * 1.5;
+              const rootTopRightStart = rootLayout.box.x + rootLayout.box.width / 2 + ROOT_ANCHOR_PADDING / 2;
+              const rootTopRightSpan = rootLayout.box.width / 2 - ROOT_ANCHOR_PADDING * 1.5;
+              const route = (edge: FocusedGraphEdge, from: Point, to: Point, axis: "horizontal" | "vertical") => {
+                edgeLayouts.push({ ...edge, path: curve(from, to, axis), weight: Math.min(3.6, 1.4 + Math.log2(edge.count + 1) * 0.45) });
+              };
+              [...sideIncoming].sort((left, right) => (byId.get(left.from)!.box.y - byId.get(right.from)!.box.y) ||
+                (byId.get(left.from)!.box.x - byId.get(right.from)!.box.x)).forEach((edge, index) => {
+                const source = byId.get(edge.from)!;
+                route(edge, { x: source.box.x + source.box.width, y: source.box.y + source.box.height / 2 }, {
+                  x: rootLeftStart, y: rootLayout.box.y + ROOT_ANCHOR_PADDING +
+                    spread(0, rootAnchorHeight, sideIncoming.length, index),
+                }, "horizontal");
+              });
+              [...sideOutgoing].sort((left, right) => (byId.get(left.to)!.box.y - byId.get(right.to)!.box.y) ||
+                (byId.get(left.to)!.box.x - byId.get(right.to)!.box.x)).forEach((edge, index) => {
+                const target = byId.get(edge.to)!;
+                route(edge, {
+                  x: rootRightStart, y: rootLayout.box.y + ROOT_ANCHOR_PADDING +
+                    spread(0, rootAnchorHeight, sideOutgoing.length, index),
+                }, { x: target.box.x, y: target.box.y + target.box.height / 2 }, "horizontal");
+              });
+              [...mutualIncoming].sort((left, right) => byId.get(left.from)!.box.x - byId.get(right.from)!.box.x).forEach((edge, index) => {
+                const source = byId.get(edge.from)!;
+                route(edge, { x: source.box.x + source.box.width * 0.35, y: source.box.y + source.box.height }, {
+                  x: spread(rootTopLeftStart, rootTopLeftSpan, mutualIncoming.length, index), y: rootLayout.box.y,
+                }, "vertical");
+              });
+              [...mutualOutgoing].sort((left, right) => byId.get(left.to)!.box.x - byId.get(right.to)!.box.x).forEach((edge, index) => {
+                const target = byId.get(edge.to)!;
+                route(edge, {
+                  x: spread(rootTopRightStart, rootTopRightSpan, mutualOutgoing.length, index), y: rootLayout.box.y,
+                }, { x: target.box.x + target.box.width * 0.65, y: target.box.y + target.box.height }, "vertical");
+              });
+              return {
+                width, height, nodes: positioned,
+                groups: groups.map(group => ({
+                  role: group.role, box: { ...group.box, x: group.box.x + shiftX, y: group.box.y + shiftY },
+                })),
+                edges: edgeLayouts,
+              };
+            }
+        - id: sha256:d0900bb5b32fcdb1d1d4de7f0ea837bc3bb340c79b8a92eef752d68ef419cafe
+          kind: file
+          path: web/web-ui/relation-graph/schema.ts
+          start_line: 1
+          end_line: 37
+          text: >
+            export type FocusedGraphNodeRole = "root" | "incoming" | "outgoing"
+            | "mutual";
+
+            export type FocusedGraphEdgeDirection = "incoming" | "outgoing";
+
+
+            export interface FocusedGraphPeerInput {
+              id: string;
+              label: string;
+              count: number;
+            }
+
+
+            /** The graph input contains only the immediate neighborhood of the
+            focus node. */
+
+            export interface FocusedGraphInput {
+              focus: { id: string; label: string };
+              incoming: readonly FocusedGraphPeerInput[];
+              outgoing: readonly FocusedGraphPeerInput[];
+            }
+
+
+            export interface FocusedGraphNode {
+              id: string;
+              label: string;
+              role: FocusedGraphNodeRole;
+              incomingCount: number;
+              outgoingCount: number;
+            }
+
+
+            export interface FocusedGraphEdge {
+              id: string;
+              from: string;
+              to: string;
+              direction: FocusedGraphEdgeDirection;
+              count: number;
+            }
+
+
+            export interface FocusedGraph {
+              nodes: FocusedGraphNode[];
+              edges: FocusedGraphEdge[];
+            }
+      diagnostics: []
+      evidenceLimitations: []
+      scoped: true
+      observations:
+        archiview-relation-graph:
+          lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
+          revision: 1
+          composition: 1
+          implementation: 1
+      scope_digest: sha256:5c7f4d639282ae7a0c81d34f2927a7a3fb7a76880c35c6c219dbaa2d87f0c81a
+    input_digest: sha256:1e2de9dd5d890a251d8e38bb68c2de7d8273b9a09bfa4bf40cea3eb74f319c7a
+    result_digest: sha256:efbd2bab016594fae5a3ea5fc7bc7049ed6025175b81ba362ec96e3b40cbd573
+    content_digest: sha256:a0c3c54630b422c4a270cf143e4aa53b6da52ecd7651d25d41444a243b804cc8
+    registration_order: 1141

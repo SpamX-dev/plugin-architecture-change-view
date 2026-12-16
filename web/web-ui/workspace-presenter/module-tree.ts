@@ -1,8 +1,9 @@
 import type { ComparisonView, ModuleSummary } from "../view-model/types.js";
-import { moduleFindingCount, treeFindingCounts } from "./tree-findings.js";
+import { treeFindingCounts } from "./tree-findings.js";
 import { treeParents } from "../view-model/tree-paths.js";
 import { moduleAnalysisStatus } from "../views/review-status.js";
 import { createTreeView, type Filter, type ModuleRow, type TreeSection } from "../views/module-tree.js";
+import { moduleFindingCount } from "../module-status/index.js";
 
 export function createModuleTree(getView: () => ComparisonView | null, getSelection: () => string | null,
   selectModule: (key: string, repository?: string) => Promise<void>) {
