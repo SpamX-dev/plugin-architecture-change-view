@@ -4,6 +4,7 @@ export {
   FOCUSED_GRAPH_NODE_HEIGHT,
   FOCUSED_GRAPH_NODE_WIDTH,
   type FocusedGraphBox,
+  type FocusedGraphCyclePath,
   type FocusedGraphEdgeLayout,
   type FocusedGraphGroupLayout,
   type FocusedGraphLayout,

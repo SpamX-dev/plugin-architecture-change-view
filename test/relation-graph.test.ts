@@ -93,3 +93,18 @@ test("a focus without direct neighbors still has a single root node", () => {
   assert.deepEqual(layout.groups, []);
   assert.deepEqual(layout.edges, []);
 });
+
+test("layout routes a separate arrow copy for every cycle through an edge", () => {
+  const graph = buildFocusedGraph({
+    focus: { id: "root", label: "Выбранный" },
+    outgoing: [{ id: "lib", label: "Библиотека", count: 1 }],
+    incoming: [{ id: "lib", label: "Библиотека", count: 1 }],
+  });
+  graph.edges.find(edge => edge.id === "outgoing:lib")!.cycles = [0, 1];
+  const layout = layoutFocusedGraph(graph);
+  assert.equal(layout.edges.length, graph.edges.length);
+  const outgoing = layout.edges.find(edge => edge.id === "outgoing:lib")!;
+  assert.deepEqual(outgoing.cyclePaths?.map(path => path.cycle), [0, 1]);
+  assert.notEqual(outgoing.cyclePaths?.[0].path, outgoing.cyclePaths?.[1].path);
+  assert.equal("cyclePaths" in layout.edges.find(edge => edge.id === "incoming:lib")!, false);
+});

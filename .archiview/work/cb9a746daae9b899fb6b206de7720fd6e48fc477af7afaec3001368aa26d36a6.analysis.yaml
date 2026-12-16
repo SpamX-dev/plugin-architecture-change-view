@@ -714,8 +714,8 @@ results:
     kind: review
     module_id: archiview-client
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-f5cbcae3-de18-46bd-939f-16dcb7ca11fa
-    check_hash: 0fb9b87ded3a77ca88cade9408f8653bbab3e3caaddd1b97e967f661de14c038
+    review_id: review-7c3e4fb8-bb34-4f88-85dd-d0fdce992a11
+    check_hash: 2f912b637790535b49db90febf3d1be10687cb9f35528c34edb64cf5c3967b8a
     check_manifest:
       domain: archiview/module-check/v1
       project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
@@ -725,7 +725,7 @@ results:
         exists: true
         directory: web/web-ui
         self_digest: sha256:044c06e7f55971d8ca6b6387fba2681e5b8e8fb5d940376495008c6bc5001d2b
-        subtree_digest: sha256:986a0ec7cfcc253cf4a85724de208b7f822aabbaeaa99dfeba4c798d2a7c6f23
+        subtree_digest: sha256:8a12d2595ba7e54fb437fb7ad3032d99bef8fbe810c98a9496544aa0212e3b08
       analyzer:
         name: archiview-structure
         version: 1.1.0
@@ -817,6 +817,8 @@ results:
                   I1: Взаимный сосед представлен одним узлом с двумя направленными рёбрами;
                     односторонние связи сохраняются раздельно.
                   I2: Раскладка детерминирована для одного и того же графа.
+                  I3: Для каждого цикла, проходящего через ребро, раскладка строит отдельный путь
+                    этого ребра.
               document_state: documented
             - module_id: archiview-relations
               directory: web/web-ui/relations
@@ -831,6 +833,8 @@ results:
                     сохранённых снимков используется существующий граф.
                   B3: Циклы показываются по графу TypeScript / JavaScript выбранного снимка; без
                     графа сообщается, что проверка не выполнена.
+                  B4: На графе циклические связи выделяются цветом цикла; стрелка, входящая в
+                    несколько циклов, показывается для каждого цикла отдельно.
                 invariants:
                   I2: Выбранный масштаб графа сохраняется при переходе к соседнему модулю.
               document_state: documented
@@ -888,11 +892,11 @@ results:
           potential_influence: []
       baseline: null
       baseline_identity: null
-      current_digest: sha256:8bde637dc3e721021a5c7cb8b74f64fd80e31b562fbcc5f8cb9ba55fc2e26cda
-      change_digest: sha256:7aa043aebda04288d55a8b9e766497815b7a58de3d75a11e62ee646d55b6c327
+      current_digest: sha256:8eaa63ea0b945ad4e9b48a701b9b6b586cb3d777e93b8c8ab3384bd1d49a8241
+      change_digest: sha256:72aebecbe019803f3828e0400493324d720f93653a24700bfd44ce8dc98b5cc4
     report:
       schema_version: 1
-      id: review-f5cbcae3-de18-46bd-939f-16dcb7ca11fa
+      id: review-7c3e4fb8-bb34-4f88-85dd-d0fdce992a11
       module:
         id: archiview-client
         baseline_path: null
@@ -900,15 +904,15 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
-          digest: sha256:47bae1ac00038f4c72a523204f4814dee3d95a86f067d72a22f9431e8af8292a
+          id: working-53a6892aec0c5797c12203ecbcd6bf58ec2cac101dbb64a160fb5c1b3cf67565
+          digest: sha256:c70de8c50c453edda99c58e2e300a80f0943f34246c8e7cac593c97e22b11441
       analysis:
-        created_at: 2026-12-16T12:15:20.987Z
+        created_at: 2026-12-16T13:32:23.882Z
         analyzer:
           name: archiview-composition
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:54de7046c664532d2d4e0b30f5d21e46634bd7eae51a75cbd7530437d0c55465
+        input_digest: sha256:c22cd571f4e2c9cfb5006cc16fcc4745959686517726a56154edf2561f4bdf15
         scope: module
         coverage:
           status: complete
@@ -916,13 +920,13 @@ results:
         model:
           provider: DeepSeek
           id: deepseek-flash
-        prompt_digest: sha256:279a14bce384b28b562bca525ffbd15d12d4942fa6e0d1c26b0cd6389dead9ca
+        prompt_digest: sha256:883d5c07518fca78953006db4671494011ebe42701843edc3a1485c89f343449
       observed:
         baseline: null
         current:
-          summary: Композиция оценена по контрактам непосредственных детей; собственных
-            исходных файлов у группы нет, поэтому ответственности из кода не
-            выводились.
+          summary: "Собственных исходных файлов у группы нет (own_files: []); композиция
+            оценена по сохранённым контрактам непосредственных детей;
+            ответственности из кода не выводились."
           responsibilities: []
       checks:
         - id: check-1
@@ -933,25 +937,19 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: Обещание родителя покрыто восемью непосредственными детьми.
-            Изучение изменений модуля обеспечивают Workspace Presenter
-            (подготовка дерева, выбор проекта, снимка и модуля), Views (показ
-            дерева и карточки), Module Presenter (карточка), Module Status
-            (единый набор индикаторов и подписей статуса), Relations (связи) и
-            Relation Graph (построение графа и слоистой раскладки для связей).
-            Проверку доказательств, сохранение правки контракта и поручение
-            дальнейшего анализа обеспечивают Module Presenter (карточка,
-            передача правок в сессию репозитория, обновление по завершении
-            запроса), Views (действия пользователя) и ArchiViewClient (операции
-            просмотра, редактирования контрактов и анализа через HTTP). Общие
-            данные, контракты действий и навигацию предоставляет View Model.
-            Вместе дети покрывают обещание родителя; исполнители и утилиты
-            согласованы.
+          explanation: Изучение изменений и проверку доказательств обеспечивают Workspace
+            Presenter (выбор проекта, снимка и модуля, подготовка дерева),
+            Module Presenter (карточка выбранного модуля), Views (показ дерева,
+            карточки и доказательств), Module Status (единый набор индикаторов
+            статуса) и Relations (связи модуля). Сохранение правки контракта и
+            поручение анализа закреплены за Module Presenter и ArchiViewClient
+            (операции редактирования и анализа через HTTP). Общие данные и
+            навигацию предоставляет View Model, построение графа и слоистую
+            раскладку для Relations — Relation Graph. Вместе участники покрывают
+            обещание родителя.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
-            - snapshot: current
-              fact_id: sha256:c7a77cbe0987e1193585a30e233760c195bbf6c66edbd40be77b569c2e17059a
             - snapshot: current
               fact_id: sha256:2faf2e66dcd2f6889dd04ba749e2324330af172ec9ade41ef0690440af179287
             - snapshot: current
@@ -959,13 +957,15 @@ results:
             - snapshot: current
               fact_id: sha256:f051e297e7408e0eaee4eb8e593515354621215fd04f89eb81e0ca302ba5ba5c
             - snapshot: current
-              fact_id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
+              fact_id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
             - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
+              fact_id: sha256:b968390a001db74df6df7df0f24665b221530e6c64ede473a5d3b3a2db03d5db
             - snapshot: current
               fact_id: sha256:342e71d3b0e6bc40f362e168c5b4880fb69ca21b5dd4c47a6c30b1464737533c
             - snapshot: current
               fact_id: sha256:ab0751cb1ddfc01306121c4a745f721e786b63598ad651f05ebd481f823bd44e
+            - snapshot: current
+              fact_id: sha256:c7a77cbe0987e1193585a30e233760c195bbf6c66edbd40be77b569c2e17059a
         - id: check-2
           contract:
             snapshot: current
@@ -975,13 +975,11 @@ results:
           subject: current
           verdict: consistent
           explanation: Смысловую оценку из выбранного отчёта готовит Module Presenter в
-            карточке модуля и выводит Views (B1 — текст отчётов выводится как
-            данные). Module Status представляет переданные статусы индикаторами
-            и подписями (I1), Workspace Presenter готовит дерево и добавляет
-            статусы анализа по мере загрузки, Relations показывает связи и
-            циклы, Relation Graph строит граф окружения по готовым связям и не
-            отвечает за статусы и содержимое карточек (B2). Ни один контракт не
-            выводит качество архитектуры из статуса изменения файлов.
+            карточке модуля, а Views выводит её. Workspace Presenter и Module
+            Status показывают статусы и индикаторы отдельно от смысловой оценки,
+            а Relations и Relation Graph выводят связи, циклы и раскладку по
+            графу TypeScript/JavaScript снимка. Ни один контракт не выводит
+            качество архитектуры из статуса изменения файлов.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -992,11 +990,11 @@ results:
             - snapshot: current
               fact_id: sha256:f051e297e7408e0eaee4eb8e593515354621215fd04f89eb81e0ca302ba5ba5c
             - snapshot: current
+              fact_id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
+            - snapshot: current
+              fact_id: sha256:b968390a001db74df6df7df0f24665b221530e6c64ede473a5d3b3a2db03d5db
+            - snapshot: current
               fact_id: sha256:c7a77cbe0987e1193585a30e233760c195bbf6c66edbd40be77b569c2e17059a
-            - snapshot: current
-              fact_id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
-            - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
         - id: check-3
           contract:
             snapshot: current
@@ -1005,13 +1003,13 @@ results:
             id: B2
           subject: current
           verdict: consistent
-          explanation: "Views передаёт действия пользователя презентерам. Module Presenter
-            готовит карточку, передаёт правки контракта в сессию выбранного
-            репозитория и координирует запросы анализа, а View Model
-            предоставляет контракты действий. Контракты детей не вводят
-            автоматического копирования промпта: копирование промпта анализа или
-            исправления остаётся явным действием пользователя. Relations и
-            Relation Graph работают со связями и графом и не копируют промпты."
+          explanation: Views передаёт действия пользователя презентерам, Module Presenter
+            готовит карточку и координирует действия с контрактом и запросами
+            анализа, View Model предоставляет контракты действий. Копирование
+            промпта остаётся пользовательским действием; контракты детей не
+            вводят автоматического копирования. Relations также запускает
+            построение графа только по действию пользователя, что согласуется с
+            требованием явного действия.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1021,6 +1019,8 @@ results:
               fact_id: sha256:2faf2e66dcd2f6889dd04ba749e2324330af172ec9ade41ef0690440af179287
             - snapshot: current
               fact_id: sha256:ab0751cb1ddfc01306121c4a745f721e786b63598ad651f05ebd481f823bd44e
+            - snapshot: current
+              fact_id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
         - id: check-4
           contract:
             snapshot: current
@@ -1029,12 +1029,11 @@ results:
             id: B3
           subject: current
           verdict: consistent
-          explanation: "Карточку выбранного модуля готовит Module Presenter и выводит
-            Views; выбор проекта, снимка и модуля выполняет Workspace Presenter,
-            а общие данные и навигацию по сторонам сравнения предоставляет View
-            Model. Контракты детей не обещают показ чужих пунктов или пунктов
-            другого состояния: основной чеклист остаётся у карточки выбранного
-            модуля, а Relations показывает связи и циклы, не подменяя чеклист."
+          explanation: Карточку выбранного модуля готовит Module Presenter и выводит
+            Views, выбор снимка и модуля выполняет Workspace Presenter, а общие
+            данные и навигацию предоставляет View Model. Контракты детей не
+            обещают показа чужих пунктов или пунктов другого состояния; чеклист
+            остаётся у карточки выбранного модуля.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1055,12 +1054,12 @@ results:
           subject: current
           verdict: consistent
           explanation: Подготовка карточки (Module Presenter), её отображение (Views) и
-            представление статуса (Module Status) разделены. Views выводит текст
-            контракта и отчёта как данные (B1), поэтому изменения текста пунктов
-            показываются в контракте; Module Status представляет переданные
-            данные без пересчёта (I1). Ни один контракт не включает изменения
-            текста пунктов в счётчики замечаний или действия исправления;
-            Relations и Relation Graph работают со связями и графом.
+            собственные статусные индикаторы (Module Status) отделены от
+            подготовки дерева (Workspace Presenter). Module Status принимает
+            готовые агрегаты и только отображает их (B1), поэтому счётчики не
+            смешиваются с текстовыми изменениями контракта; изменения пунктов
+            остаются в контракте. Relations и Relation Graph показывают связи и
+            раскладку и не добавляют замечаний в счётчики.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1071,9 +1070,11 @@ results:
             - snapshot: current
               fact_id: sha256:f051e297e7408e0eaee4eb8e593515354621215fd04f89eb81e0ca302ba5ba5c
             - snapshot: current
-              fact_id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
+              fact_id: sha256:c7a77cbe0987e1193585a30e233760c195bbf6c66edbd40be77b569c2e17059a
             - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
+              fact_id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
+            - snapshot: current
+              fact_id: sha256:b968390a001db74df6df7df0f24665b221530e6c64ede473a5d3b3a2db03d5db
         - id: check-6
           contract:
             snapshot: current
@@ -1082,17 +1083,14 @@ results:
             id: B5
           subject: current
           verdict: consistent
-          explanation: Дерево готовит Workspace Presenter и добавляет статусы анализа по
-            мере их загрузки (B1). По B1 Module Status агрегаты статуса по
-            вложенным модулям вычисляются вне модуля и передаются готовыми, а B2
-            исключает загрузку данных, выбор модуля и навигацию; поэтому
-            агрегаты свёрнутой ветви, включая потребность скрытых потомков в
-            анализе, формируются при подготовке дерева, а раскрытая строка
-            показывает собственный статус, представляемый Module Status по
-            переданным данным (I1). View Model предоставляет навигацию и общие
-            данные, Views выводит дерево, Relation Graph статусами не занимается
-            (B2). Контракты согласованы и не оставляют требование без
-            исполнителя.
+          explanation: Workspace Presenter готовит дерево и добавляет статусы анализа по
+            мере их загрузки (B1), Views выводит дерево, а Module Status
+            представляет статус модуля единым набором индикаторов и подписей,
+            принимая агрегаты по вложенным модулям готовыми и не занимаясь
+            загрузкой, выбором и навигацией (B1, B2). Раскрытая строка
+            показывает собственный статус через Module Status, а свёрнутая ветвь
+            опирается на переданные агрегаты; контракты не переносят агрегаты
+            скрытых потомков в карточку или граф.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1103,9 +1101,7 @@ results:
             - snapshot: current
               fact_id: sha256:8ae58339798acf425e2d4ac1135f06f0d718c0e97692fc734ab80a36083646b7
             - snapshot: current
-              fact_id: sha256:ab0751cb1ddfc01306121c4a745f721e786b63598ad651f05ebd481f823bd44e
-            - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
+              fact_id: sha256:2faf2e66dcd2f6889dd04ba749e2324330af172ec9ade41ef0690440af179287
         - id: check-7
           contract:
             snapshot: current
@@ -1115,15 +1111,12 @@ results:
           subject: current
           verdict: consistent
           explanation: Карточку текущего состояния готовит Module Presenter и выводит
-            Views; доступ к операциям просмотра и анализа предоставляет
-            ArchiViewClient. Relations показывает прямые связи выбранного модуля
-            на один шаг в обе стороны (B1) и циклы по графу
-            TypeScript/JavaScript выбранного снимка (B3), а Relation Graph
-            строит граф окружения по готовым связям (B1); они не выводят
-            перечень зависимостей из прежнего отчёта. Ни один контракт не
-            предписывает показывать прежний список зависимостей в карточке
-            текущего состояния; полнота проверки зависимостей относится к
-            подготовке карточки.
+            Views, доступ к операциям просмотра и анализа выбранного репозитория
+            предоставляет ArchiViewClient. Relations показывает граф и список
+            прямых связей на один шаг (B1) и циклы по графу снимка (B3), а
+            Relation Graph строит граф и раскладку, а не перечень зависимостей
+            из прежнего отчёта; контракты не предписывают выводить прежний
+            список в карточке текущего состояния.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1134,9 +1127,9 @@ results:
             - snapshot: current
               fact_id: sha256:342e71d3b0e6bc40f362e168c5b4880fb69ca21b5dd4c47a6c30b1464737533c
             - snapshot: current
-              fact_id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
+              fact_id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
             - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
+              fact_id: sha256:b968390a001db74df6df7df0f24665b221530e6c64ede473a5d3b3a2db03d5db
         - id: check-8
           contract:
             snapshot: current
@@ -1145,13 +1138,11 @@ results:
             id: B7
           subject: current
           verdict: consistent
-          explanation: Workspace Presenter получает структуру и добавляет статусы анализа
-            по мере загрузки (B1), Module Presenter обновляет карточку по
-            завершении конкретного запроса, отслеживаемого по requestId (I1),
-            Relations для сохранённых снимков использует существующий граф (B2),
-            Relation Graph строит граф только из готовых связей. Ни один
-            контракт не связывает устаревание одной лишь оценки перехода с
-            повторным анализом текущего состояния.
+          explanation: Workspace Presenter отдельно получает структуру и добавляет статусы
+            анализа по мере загрузки, а Module Presenter обновляет карточку по
+            завершении конкретного запроса, отслеживаемого по requestId (I1). Ни
+            один контракт не связывает запуск анализа с устареванием одной лишь
+            оценки перехода.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1159,10 +1150,6 @@ results:
               fact_id: sha256:c7a77cbe0987e1193585a30e233760c195bbf6c66edbd40be77b569c2e17059a
             - snapshot: current
               fact_id: sha256:2faf2e66dcd2f6889dd04ba749e2324330af172ec9ade41ef0690440af179287
-            - snapshot: current
-              fact_id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
-            - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
         - id: check-9
           contract:
             snapshot: current
@@ -1171,13 +1158,11 @@ results:
             id: B8
           subject: current
           verdict: consistent
-          explanation: "Workspace Presenter B1 прямо требует открывать дерево Git для
+          explanation: Workspace Presenter B1 прямо требует открывать дерево Git для
             навигации, как только получена структура, и добавлять статусы
-            анализа по мере их загрузки. Views выводит подготовленное дерево,
-            View Model предоставляет общие данные и навигацию, а Module Status
-            представляет статусные индикаторы по переданным данным и не
-            задерживает навигацию: его B2 исключает загрузку данных, выбор
-            модуля и навигацию из его обязанностей."
+            анализа по мере их загрузки. Views выводит подготовленное дерево, а
+            Module Status показывает статусные индикаторы уже подготовленных
+            строк, не задерживая навигацию.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1187,8 +1172,6 @@ results:
               fact_id: sha256:8ae58339798acf425e2d4ac1135f06f0d718c0e97692fc734ab80a36083646b7
             - snapshot: current
               fact_id: sha256:f051e297e7408e0eaee4eb8e593515354621215fd04f89eb81e0ca302ba5ba5c
-            - snapshot: current
-              fact_id: sha256:ab0751cb1ddfc01306121c4a745f721e786b63598ad651f05ebd481f823bd44e
         - id: check-10
           contract:
             snapshot: current
@@ -1199,13 +1182,11 @@ results:
           verdict: consistent
           explanation: Module Presenter I1 отслеживает отправленные запросы по requestId
             на любой вкладке открытой карточки того же модуля и среза и при
-            завершении заново запрашивает карточку; его назначение включает
-            обновление карточки после завершения запрошенного анализа.
-            ArchiViewClient предоставляет презентерам операции анализа
-            выбранного репозитория через HTTP API, а импорт результата завершает
-            запрошенный анализ и приводит к обновлению карточки. Views передаёт
-            действия пользователя. Ни один контракт не противоречит такому
-            подтверждению завершения.
+            завершении заново запрашивает карточку. ArchiViewClient
+            предоставляет операции анализа выбранного репозитория через HTTP.
+            Relations по действию пользователя запускает построение графа
+            связей, но подтверждение завершения анализа импортом результата
+            остаётся за Module Presenter.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1214,7 +1195,7 @@ results:
             - snapshot: current
               fact_id: sha256:342e71d3b0e6bc40f362e168c5b4880fb69ca21b5dd4c47a6c30b1464737533c
             - snapshot: current
-              fact_id: sha256:8ae58339798acf425e2d4ac1135f06f0d718c0e97692fc734ab80a36083646b7
+              fact_id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
         - id: check-11
           contract:
             snapshot: current
@@ -1223,13 +1204,11 @@ results:
             id: B10
           subject: current
           verdict: consistent
-          explanation: "Views передаёт действия пользователя презентерам, а Module
-            Presenter координирует карточку, правки контракта и запросы анализа.
-            Контракты детей не предусматривают изменения статуса замечания при
-            копировании промпта исправления: Module Status представляет статус
-            по переданным данным и не меняет их (I1), Relations и Relation Graph
-            управляют связями и графом, а не статусом замечания. Копирование
-            промпта остаётся явным действием пользователя (B2)."
+          explanation: Views передаёт действия пользователя презентерам, Module Presenter
+            координирует карточку, правки контракта и запросы анализа. Контракты
+            детей не предусматривают изменения статуса замечания при копировании
+            промпта; Module Status и Relations показывают собственные статусы и
+            связи, не управляя статусом замечания.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1240,9 +1219,7 @@ results:
             - snapshot: current
               fact_id: sha256:f051e297e7408e0eaee4eb8e593515354621215fd04f89eb81e0ca302ba5ba5c
             - snapshot: current
-              fact_id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
-            - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
+              fact_id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
         - id: check-12
           contract:
             snapshot: current
@@ -1252,14 +1229,13 @@ results:
           subject: current
           verdict: consistent
           explanation: View Model B1 сопоставляет удалённые модули с путями и предками
-            базовой стороны сравнения. Workspace Presenter обрабатывает выбор
+            базовой стороны сравнения; Workspace Presenter обрабатывает выбор
             снимка и модуля, Module Presenter готовит карточку выбранного
-            модуля, Views выводит контракты, отчёты и исходные файлы как данные
-            (B1). Relations для сохранённых снимков использует существующий граф
-            (B2) и при отсутствии графа сообщает, что проверка не выполнена
-            (B3); Relation Graph строит граф по готовым связям, не подменяя
-            исторический снимок. Доступ к удалённым модулям и доказательствам
-            выбранного исторического состояния сохраняется.
+            модуля, Views выводит её. Relations для сохранённых снимков
+            использует существующий граф (B2) и при отсутствии графа сообщает,
+            что проверка не выполнена (B3); Relation Graph принимает готовые
+            связи и строит по ним граф и раскладку, не теряя доступа к
+            выбранному историческому состоянию.
           evidence:
             - snapshot: current
               fact_id: sha256:1948660409b701660210e0f9dfa79bf2e8e0ed1e0349dd27dbd56cefa37f24ca
@@ -1272,9 +1248,9 @@ results:
             - snapshot: current
               fact_id: sha256:8ae58339798acf425e2d4ac1135f06f0d718c0e97692fc734ab80a36083646b7
             - snapshot: current
-              fact_id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
+              fact_id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
             - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
+              fact_id: sha256:b968390a001db74df6df7df0f24665b221530e6c64ede473a5d3b3a2db03d5db
         - id: check-13
           contract:
             snapshot: current
@@ -1285,10 +1261,8 @@ results:
           verdict: consistent
           explanation: Views B1 прямо требует выводить текст контрактов, отчётов и
             исходных файлов как данные, включая содержащуюся в них разметку.
-            Module Presenter готовит карточку, ArchiViewClient передаёт данные
-            операций через HTTP, Module Status представляет статус по переданным
-            данным (I1), Relations показывает связи и циклы, Relation Graph
-            строит граф по готовым связям. Ни один контракт не предписывает
+            Module Presenter готовит карточку и доказательства, Module Status
+            показывает статусные индикаторы; ни один контракт не предписывает
             исполнять или интерпретировать содержимое как разметку или код.
           evidence:
             - snapshot: current
@@ -1298,28 +1272,18 @@ results:
             - snapshot: current
               fact_id: sha256:2faf2e66dcd2f6889dd04ba749e2324330af172ec9ade41ef0690440af179287
             - snapshot: current
-              fact_id: sha256:342e71d3b0e6bc40f362e168c5b4880fb69ca21b5dd4c47a6c30b1464737533c
-            - snapshot: current
               fact_id: sha256:f051e297e7408e0eaee4eb8e593515354621215fd04f89eb81e0ca302ba5ba5c
-            - snapshot: current
-              fact_id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
-            - snapshot: current
-              fact_id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
       findings: []
       assessment:
         current:
           verdict: consistent
-          summary: "Восемь непосредственных детей покрывают обещание родителя: Workspace
-            Presenter, Module Presenter, Views, Module Status и Relations —
-            исполнители, View Model, Relation Graph и ArchiViewClient — утилиты
-            для общих данных и навигации, построения графа и раскладки,
-            HTTP-доступа. Контракты согласованы между собой и с границами
-            B1–B12: Module Status представляет статус по переданным данным и
-            оставляет агрегаты вне своей ответственности, Relations отвечает за
-            показ связей и циклов, а Relation Graph — только за построение графа
-            и детерминированную раскладку; View Model обслуживает UI-участников,
-            ArchiViewClient — презентеров. Разрывов ответственности и
-            противоречий не выявлено."
+          summary: "Восемь непосредственных участников покрывают обещание родителя:
+            Workspace Presenter, Module Presenter, Views, Module Status и
+            Relations — исполнители; View Model, ArchiViewClient и Relation
+            Graph — утилиты для общих данных и навигации, HTTP-доступа и графа с
+            раскладкой. Контракты согласованы между собой и с границами B1–B12
+            родителя, включая новую утилиту Relation Graph; разрывов
+            ответственности и противоречий не выявлено."
         change:
           verdict: not_applicable
           summary: Первый анализ без базового снимка.
@@ -1330,120 +1294,119 @@ results:
             task: Готовить карточку выбранного модуля, передавать правки её контракта в
               сессию выбранного репозитория и обновлять карточку после
               завершения запрошенного анализа.
-            assessment: "Исполнитель обещания родителя: готовит карточку для проверки
-              доказательств, передаёт правки контракта в сессию выбранного
-              репозитория и поручает дальнейший анализ, обновляя карточку по
-              завершении запроса. I1 отслеживает отправленные запросы по
-              requestId на любой вкладке и при завершении заново запрашивает
-              карточку, что согласуется с B7 и B9 родителя. Отображение карточки
-              и передачу действий обеспечивает Views, общие данные и навигацию —
-              View Model, HTTP-операции — ArchiViewClient."
+            assessment: Исполняет проверку доказательств, сохранение правки контракта и
+              поручение дальнейшего анализа из обещания родителя. I1 связывает
+              обновление карточки с requestId на любой вкладке, что согласуется
+              с B7 и B9 родителя и с отображением карточки в Views. Навигацию и
+              общие данные предоставляет View Model, HTTP-операции —
+              ArchiViewClient.
           - moduleId: archiview-module-status
             role: executor
             task: Представлять статус модуля единым набором индикаторов и подписей.
-            assessment: "Исполнитель части обещания об изучении изменений модуля и B5:
-              представляет статус единым набором индикаторов и подписей. B1
-              оставляет вычисление агрегатов по вложенным модулям вне модуля (их
-              готовит подготовка дерева), B2 исключает загрузку данных, выбор
-              модуля и навигацию, I1 гарантирует представление только по
-              переданным данным. Согласуется с Views (отображение) и Workspace
-              Presenter (подготовка дерева и статусов); смысловую оценку из
-              отчёта не подменяет (B1 родителя), а Relation Graph статусами не
-              занимается (B2)."
+            assessment: "Исполняет часть обещания об изучении изменений модуля и
+              поддерживает B5: раскрытая строка показывает собственный статус
+              едиными индикаторами и подписями. B1 прямо закрепляет, что
+              агрегаты статуса по вложенным модулям вычисляются вне модуля и
+              передаются готовыми, а B2 исключает загрузку данных, выбор модуля
+              и навигацию; это согласуется с подготовкой дерева в Workspace
+              Presenter и отображением в Views. Смысловую оценку из отчёта не
+              подменяет (B1 родителя)."
           - moduleId: archiview-relation-graph
             role: utility
-            task: Строить граф ближайшего окружения выбранного узла и вычислять его слоистую
-              раскладку.
-            assessment: "Утилита (Pure Fabrication) для Relations: по готовым входящим и
-              исходящим связям строит граф окружения выбранного узла и
-              детерминированную слоистую раскладку (I1–I2), необходимую для
-              графа связей. B1 исключает загрузку данных, выбор узла и знание
-              предметной области модулей, B2 — содержимое карточек, статусы,
-              доступность узлов и масштаб; эти обязанности остаются у Relations
-              (B1–B3, I2) и других участников. Контракт достаточен для
-              построения и раскладки графа; потребитель по контрактам —
-              Relations."
             consumers:
               - archiview-relations
+            task: Строить граф ближайшего окружения выбранного узла и вычислять его слоистую
+              раскладку.
+            assessment: "Утилита для Relations: контракт Relations показывает связи графом и
+              списком, циклы и сохраняет масштаб (I2), а Relation Graph строит
+              граф и раскладку из готовых входящих и исходящих связей. B1 не
+              берёт на себя загрузку данных, выбор узла и предметную область, B2
+              исключает содержимое карточек, статусы, доступность узлов и
+              масштаб; I1–I3 фиксируют объединение взаимных соседей,
+              детерминированную раскладку и отдельный путь ребра по каждому
+              циклу, что соответствует B4 и I2 модуля Relations. Потребитель в
+              тексте контракта прямо не назван; он следует из контракта
+              Relations, которому нужен граф связей. Границы обязанностей не
+              присваивают отображение и хранение данных."
           - moduleId: archiview-relations
             role: executor
-            task: Показывать связи выбранного модуля с другими модулями.
-            assessment: "Исполнитель изучения модуля в части связей: B1 задаёт прямые связи
-              на один шаг в обе стороны в графе и списке, B2 — построение графа
-              только для текущего рабочего дерева и использование существующего
-              графа для сохранённых снимков, B3 — циклы по графу
-              TypeScript/JavaScript выбранного снимка с сообщением, если
-              проверка не выполнена; I2 сохраняет выбранный масштаб при переходе
-              к соседнему модулю. Согласуется с B11 родителя (для исторического
-              снимка используется существующий граф), с Relation Graph
-              (построение и раскладка) и с выбором модуля в Workspace
-              Presenter."
+            task: Показывать связи выбранного модуля с другими модулями
+            assessment: "Исполняет часть обещания об изучении изменений модуля: граф и
+              список показывают прямые связи на один шаг (B1), граф строится
+              только для текущего рабочего дерева, а для сохранённых снимков
+              используется существующий граф (B2, согласуется с B11 родителя),
+              циклы показываются по графу TypeScript/JavaScript выбранного
+              снимка с сообщением об отсутствии проверки (B3), циклические связи
+              выделяются по циклу (B4). I2 сохраняет выбранный масштаб; B4
+              опирается на раскладку Relation Graph, а I3 Relation Graph даёт
+              отдельный путь ребра для каждого цикла. Согласуется с навигацией
+              View Model и отображением Views."
           - moduleId: archiview-view-model
             role: utility
-            task: Предоставлять общие данные веб-интерфейса, контракты действий и навигацию
-              по сторонам сравнения, включая сопоставление удалённых модулей с
-              базовой стороной.
-            assessment: "Утилита (Pure Fabrication) для UI-участников: предоставляет общие
-              данные, контракты действий и навигацию по сторонам сравнения, а B1
-              сопоставляет удалённые модули с путями и предками базовой стороны
-              (B11 родителя). Потребители по контрактам — Workspace Presenter
-              (выбор проекта, снимка и модуля), Module Presenter (карточка,
-              правки и запросы анализа), Views (отображение и передача действий
-              пользователя), Relations (связи и переход к соседнему модулю по
-              I2) и Module Status (представление статуса по переданным данным).
-              Границы не присваивают выбор, координацию карточки, отрисовку
-              дерева или графа."
             consumers:
               - archiview-workspace-presenter
               - archiview-module-presenter
               - archiview-views
               - archiview-relations
               - archiview-module-status
+            task: Предоставлять общие данные веб-интерфейса, контракты действий и навигацию
+              по сторонам сравнения.
+            assessment: "Утилита общих данных, контрактов действий и навигации по сторонам
+              сравнения. Участники, вытекающие из их контрактов: Workspace
+              Presenter выбирает проект, снимок и модуль, Module Presenter
+              готовит и отслеживает карточку, Views выводит дерево и карточку и
+              передаёт действия, Relations показывает связи, Module Status
+              отображает переданные данные. B1 сопоставляет удалённые модули с
+              путями и предками базовой стороны и обеспечивает B11 родителя.
+              Границы не присваивают выбор, координацию карточки, отрисовку
+              дерева или графа. Потребители прямо не перечислены в контракте;
+              список следует из назначений UI-участников."
           - moduleId: archiview-views
             role: executor
             task: Показывать дерево рабочей области и карточку модуля, передавать действия
               пользователя презентерам.
-            assessment: "Исполнитель отображения: B1 прямо реализует B12 родителя — текст
-              контрактов, отчётов и исходных файлов выводится как данные,
-              включая разметку. Показ дерева и карточки согласуется с
-              подготовкой Workspace Presenter и Module Presenter, а передача
-              действий пользователя сохраняет копирование промпта за явным
-              действием (B2 родителя); изменение статуса замечания при
-              копировании контрактами не предусмотрено (B10)."
+            assessment: "B1 прямо реализует B12 родителя: текст контрактов, отчётов и
+              исходных файлов выводится как данные, включая содержащуюся в них
+              разметку. Показ дерева и карточки согласуется с подготовкой
+              Workspace Presenter и Module Presenter, а передача действий
+              сохраняет копирование промпта и правку контракта за явным
+              действием пользователя (B2, B10 родителя). Статусные индикаторы
+              получает от Module Status, а данные — от View Model."
           - moduleId: archiview-web-api-client
             role: utility
-            task: Предоставлять презентерам доступ к операциям просмотра, редактирования
-              контрактов и анализа выбранного репозитория через HTTP API
-              веб-сервиса.
-            assessment: "Утилита (Pure Fabrication) для презентеров: по контракту
-              потребители — Workspace Presenter и Module Presenter; иных
-              потребителей контракт не устанавливает. Операции просмотра,
-              редактирования контрактов и анализа достаточны для выбора среза,
-              подготовки карточки, сохранения правки контракта и поручения
-              дальнейшего анализа (B9 родителя). Выбор среза, отображение и
-              координация остаются у потребителей."
             consumers:
               - archiview-workspace-presenter
               - archiview-module-presenter
+            task: Предоставлять презентерам доступ к операциям просмотра, редактирования
+              контрактов и анализа выбранного репозитория через HTTP API
+              веб-сервиса.
+            assessment: По контракту потребители — именно презентеры Workspace Presenter и
+              Module Presenter; иных потребителей контракт не устанавливает.
+              Операции просмотра, редактирования контрактов и анализа достаточны
+              для выбора среза, подготовки карточки, сохранения правки контракта
+              и поручения анализа (B9 родителя). Выбор среза, отображение и
+              координация остаются у потребителей; границы в контракте не
+              объявлены.
           - moduleId: archiview-workspace-presenter
             role: executor
             task: Готовить дерево рабочей области для отображения, обрабатывать выбор
               проекта, снимка и модуля и предоставлять настройки выбранного
               проекта.
-            assessment: "Исполнитель изучения изменений модуля: B1 прямо реализует B8
-              родителя — дерево Git открывается для навигации по получении
-              структуры, а статусы анализа добавляются по мере загрузки. Выбор
-              проекта, снимка и модуля согласуется с навигацией View Model и
-              карточкой Module Presenter; агрегаты статуса по скрытым ветвям,
-              которые Module Status по B1 не вычисляет, формируются при
-              подготовке дерева, что согласуется с B5 родителя."
+            assessment: "B1 прямо реализует B8 родителя: дерево Git открывается для
+              навигации, как только получена структура, а статусы анализа
+              добавляются по мере загрузки. Выбор проекта, снимка и модуля
+              согласуется с навигацией View Model и карточкой Module Presenter;
+              собственный статус раскрытой строки показывает Module Status, а
+              просмотр обеспечивает Views. Агрегаты статуса по вложенным модулям
+              вычисляются вне Module Status (B1) и доставляются с данными
+              дерева; скрытые ветви не переносят агрегаты в карточку или граф."
     manifest:
       schema_version: 1
       comparison:
         baseline: null
         current:
-          id: working-325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
-          digest: sha256:47bae1ac00038f4c72a523204f4814dee3d95a86f067d72a22f9431e8af8292a
+          id: working-53a6892aec0c5797c12203ecbcd6bf58ec2cac101dbb64a160fb5c1b3cf67565
+          digest: sha256:c70de8c50c453edda99c58e2e300a80f0943f34246c8e7cac593c97e22b11441
       module:
         id: archiview-client
         baseline_path: null
@@ -1563,20 +1526,20 @@ results:
       context: {}
       analysis_type: composition
       source_snapshot:
-        id: working-325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
-        digest: sha256:325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
-      source_head: 232ab1bb52d11277daa30f1734754893cd78f3ce
-      source_captured_at: 2026-12-16T12:06:36.965Z
+        id: working-53a6892aec0c5797c12203ecbcd6bf58ec2cac101dbb64a160fb5c1b3cf67565
+        digest: sha256:53a6892aec0c5797c12203ecbcd6bf58ec2cac101dbb64a160fb5c1b3cf67565
+      source_head: bcb4438244f82717a3dfd718b0c90b221009ab74
+      source_captured_at: 2026-12-16T13:32:23.866Z
       review_scope: self
       model:
         provider: DeepSeek
         id: deepseek-flash
-      prompt_digest: sha256:279a14bce384b28b562bca525ffbd15d12d4942fa6e0d1c26b0cd6389dead9ca
+      prompt_digest: sha256:883d5c07518fca78953006db4671494011ebe42701843edc3a1485c89f343449
     baseline: null
     current:
       schema_version: 2
-      id: working-325a497766a690ae17e2f2fca61e214df73b68b5ed88e5741e8a47b843d8cae1
-      digest: sha256:47bae1ac00038f4c72a523204f4814dee3d95a86f067d72a22f9431e8af8292a
+      id: working-53a6892aec0c5797c12203ecbcd6bf58ec2cac101dbb64a160fb5c1b3cf67565
+      digest: sha256:c70de8c50c453edda99c58e2e300a80f0943f34246c8e7cac593c97e22b11441
       kind: working
       complete: true
       modules:
@@ -1811,6 +1774,7 @@ results:
               invariants:
                 I1: Взаимный сосед представлен одним узлом с двумя направленными рёбрами; односторонние связи сохраняются раздельно.
                 I2: Раскладка детерминирована для одного и того же графа.
+                I3: Для каждого цикла, проходящего через ребро, раскладка строит отдельный путь этого ребра.
             format: yaml
             contract:
               schema_version: 1
@@ -1827,13 +1791,15 @@ results:
                 I1: Взаимный сосед представлен одним узлом с двумя направленными рёбрами;
                   односторонние связи сохраняются раздельно.
                 I2: Раскладка детерминирована для одного и того же графа.
+                I3: Для каждого цикла, проходящего через ребро, раскладка строит отдельный путь
+                  этого ребра.
           documentPath: .archiview/modules/archiview-relation-graph.yaml
           files:
             - path: .archiview/modules/archiview-relation-graph.yaml
-              hash: 7f0fb4367ecc7eec112a66f61e50d5b60cf280f3
+              hash: 9311865610fee91dcc84fa7941f961e2d1450008
               mode: "100644"
           sourceFiles: 0
-          fingerprint: sha256:fdf92e9154d8e0d9a56bd21d2b90ff0ac499cd6c514e61ee91b6beda5004afee
+          fingerprint: sha256:f48bb133b4bc03421f74bc3b636d830eda8bfeec1a97741ec83de84bd9890f5c
         - directory: web/web-ui/relations
           document:
             state: documented
@@ -1854,6 +1820,7 @@ results:
                 B1: Граф и список показывают прямые связи выбранного модуля на один шаг в обе стороны.
                 B2: Построение графа доступно только для текущего рабочего дерева; для сохранённых снимков используется существующий граф.
                 B3: Циклы показываются по графу TypeScript / JavaScript выбранного снимка; без графа сообщается, что проверка не выполнена.
+                B4: На графе циклические связи выделяются цветом цикла; стрелка, входящая в несколько циклов, показывается для каждого цикла отдельно.
               invariants:
                 I2: Выбранный масштаб графа сохраняется при переходе к соседнему модулю.
             format: yaml
@@ -1873,15 +1840,17 @@ results:
                   сохранённых снимков используется существующий граф.
                 B3: Циклы показываются по графу TypeScript / JavaScript выбранного снимка; без
                   графа сообщается, что проверка не выполнена.
+                B4: На графе циклические связи выделяются цветом цикла; стрелка, входящая в
+                  несколько циклов, показывается для каждого цикла отдельно.
               invariants:
                 I2: Выбранный масштаб графа сохраняется при переходе к соседнему модулю.
           documentPath: .archiview/modules/archiview-relations.yaml
           files:
             - path: .archiview/modules/archiview-relations.yaml
-              hash: fb6eb4305fd767b37652f1fd126f7ef26b473d30
+              hash: 5838ac96d9174547dac4ac8bd8072da868d6db03
               mode: "100644"
           sourceFiles: 0
-          fingerprint: sha256:cd4f1847c0d2811db0dcfd90606ad9c5377c854c81cfe3e464c1d0eec49ef80e
+          fingerprint: sha256:503e46e593c23c0d0fe585b17482f33e33dd6d84a4046ffd5bdec5372c08054f
         - directory: web/web-ui/view-model
           document:
             state: documented
@@ -2114,7 +2083,7 @@ results:
         - kind: file
           path: .archiview/modules/archiview-relation-graph.yaml
           start_line: 1
-          end_line: 12
+          end_line: 13
           text: >
             schema_version: 1
 
@@ -2133,11 +2102,12 @@ results:
             invariants:
               I1: Взаимный сосед представлен одним узлом с двумя направленными рёбрами; односторонние связи сохраняются раздельно.
               I2: Раскладка детерминирована для одного и того же графа.
-          id: sha256:6033439f1a49f9580dbe10fb0044da3b25bde8ab39462735a30d1b2987817a39
+              I3: Для каждого цикла, проходящего через ребро, раскладка строит отдельный путь этого ребра.
+          id: sha256:b968390a001db74df6df7df0f24665b221530e6c64ede473a5d3b3a2db03d5db
         - kind: file
           path: .archiview/modules/archiview-relations.yaml
           start_line: 1
-          end_line: 14
+          end_line: 15
           text: >
             schema_version: 1
 
@@ -2155,9 +2125,10 @@ results:
               B1: Граф и список показывают прямые связи выбранного модуля на один шаг в обе стороны.
               B2: Построение графа доступно только для текущего рабочего дерева; для сохранённых снимков используется существующий граф.
               B3: Циклы показываются по графу TypeScript / JavaScript выбранного снимка; без графа сообщается, что проверка не выполнена.
+              B4: На графе циклические связи выделяются цветом цикла; стрелка, входящая в несколько циклов, показывается для каждого цикла отдельно.
             invariants:
               I2: Выбранный масштаб графа сохраняется при переходе к соседнему модулю.
-          id: sha256:58b9439ca7a3b0491d956c223a862d8bce997f387b439f625f6045358b467fd7
+          id: sha256:5e91990bf03aadb6508bf21c49da9c6ec80d133642342f9d087662113974a697
         - kind: file
           path: .archiview/modules/archiview-view-model.yaml
           start_line: 1
@@ -2229,11 +2200,11 @@ results:
       observations:
         archiview-client:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 430
-          composition: 13
+          revision: 431
+          composition: 14
           implementation: 6
-      scope_digest: sha256:7009a7d6fb632eb8e1ae3edb6903261bcbb6c94e222944751e9408f3487969d8
-    input_digest: sha256:fc3146db15056128db35d1ad9af57a912284effc87332f8a5ef668b91bcd5610
-    result_digest: sha256:71b7f1b1ade0ca84f36abf954bb561debfdd716daa9f1dc70b327ed9ee03d4fa
-    content_digest: sha256:bddd7c2b10bbe20ff9c20f9a4ba28af0516f1a20c21f9242a01f1b238f664010
-    registration_order: 1145
+      scope_digest: sha256:b3c1e2ea1296d78ebb3b33e6e812300634f02963d2910b3a72c9b1c131c09841
+    input_digest: sha256:05c3f23d6a8d37132f8de5e6fdf3ff650c1b362d770e482068ddb5199f8f1bca
+    result_digest: sha256:11894d4e637c08445f7fb9150a77cfd063196261db8ae34d07409079364b69b1
+    content_digest: sha256:e9b0b944e2b6d83dff40bab79459c6514a3f9e95a6a4dfb0cad5998fa931de08
+    registration_order: 1148

@@ -5,7 +5,7 @@ export interface RelationEdge { from: string; to: string; symbols: SymbolReferen
 export interface CycleStep { from: string; to: string; use: Site }
 export type DependencyCycleCheck =
   | { status: "unindexed" | "unsupported" }
-  | { status: "checked"; cycles: CycleStep[][] };
+  | { status: "checked"; cycles: CycleStep[][]; allCycles?: CycleStep[][] };
 export interface RelationGraph {
   version: 1 | 2 | 3 | 4 | 5;
   inputs: string;

@@ -4,6 +4,7 @@ import {
   type FocusedGraphNodeLayout,
   type FocusedGraphNode,
 } from "../relation-graph/index.js";
+import { cycleColor } from "./cycle-colors.js";
 import { places } from "./format.js";
 import { el } from "../views/dom.js";
 import { moduleStatusIndicators, type ModuleStatusView } from "../module-status/index.js";
@@ -169,9 +170,9 @@ export function renderRelationsGraph(
   svg.setAttribute("focusable", "false");
   svg.setAttribute("viewBox", "0 0 " + layout.width + " " + layout.height);
   const defs = svgElement("defs");
-  for (const direction of ["incoming", "outgoing"] as const) {
+  const createMarker = (id: string, classes: string[], color?: string) => {
     const marker = svgElement("marker");
-    marker.id = prefix + "-" + direction;
+    marker.id = id;
     marker.setAttribute("viewBox", "0 0 10 10");
     marker.setAttribute("refX", "8");
     marker.setAttribute("refY", "5");
@@ -180,13 +181,42 @@ export function renderRelationsGraph(
     marker.setAttribute("orient", "auto");
     marker.setAttribute("markerUnits", "userSpaceOnUse");
     const arrow = svgElement("path");
-    arrow.classList.add("relation-graph-arrow", direction);
+    arrow.classList.add("relation-graph-arrow", ...classes);
+    if (color) arrow.style.fill = color;
     arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
     marker.append(arrow);
     defs.append(marker);
+    return marker;
+  };
+  for (const direction of ["incoming", "outgoing"] as const) {
+    createMarker(prefix + "-" + direction, [direction]);
+  }
+  const cycleMarkers = new Map<number, string>();
+  for (const edge of layout.edges) {
+    for (const { cycle } of edge.cyclePaths ?? []) {
+      if (cycleMarkers.has(cycle)) continue;
+      const id = prefix + "-cycle-" + cycle;
+      createMarker(id, [], cycleColor(cycle));
+      cycleMarkers.set(cycle, id);
+    }
   }
   svg.append(defs);
   for (const edge of layout.edges) {
+    if (edge.cyclePaths?.length) {
+      for (const { cycle, path: route } of edge.cyclePaths) {
+        const path = svgElement("path");
+        path.classList.add("relation-graph-edge", edge.direction, "is-cyclic");
+        path.setAttribute("d", route);
+        path.setAttribute("stroke-width", String(edge.weight));
+        path.setAttribute("marker-end", "url(#" + cycleMarkers.get(cycle) + ")");
+        path.style.stroke = cycleColor(cycle);
+        path.dataset.cycle = String(cycle);
+        path.dataset.from = edge.from;
+        path.dataset.to = edge.to;
+        svg.append(path);
+      }
+      continue;
+    }
     const path = svgElement("path");
     path.classList.add("relation-graph-edge", edge.direction);
     path.setAttribute("d", edge.path);

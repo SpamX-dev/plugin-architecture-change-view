@@ -1,5 +1,5 @@
 import { moduleRelations, supportsFile } from "../analyse/module-relations/graph.js";
-import { dependencyCycles } from "../analyse/implementation/dependency-cycles.js";
+import { allDependencyCycles, dependencyCycles } from "../analyse/implementation/dependency-cycles.js";
 import { readRelationGraph, rebuildRelationGraph, RelationBuildError } from "../analyse/module-relations/store.js";
 import { compositionVisibilityFindings } from "../analyse/composition/visibility.js";
 import type { Snapshot, SnapshotModule } from "../framework/snapshots/types.js";
@@ -26,7 +26,12 @@ export async function getDependencyCycles(root: string, state: string | undefine
   if (!module) throw new ApplicationError("NOT_FOUND", "Модуль отсутствует в выбранном снимке.");
   if (!module.files.some(file => supportsFile(file.path))) return { status: "unsupported" };
   const graph = await readRelationGraph(root, state, snapshot);
-  return graph ? { status: "checked", cycles: dependencyCycles(graph.edges, module.directory) } : { status: "unindexed" };
+  if (!graph) return { status: "unindexed" };
+  const cycles = dependencyCycles(graph.edges, module.directory);
+  const complete = allDependencyCycles(graph.edges, module.directory);
+  return complete.length > cycles.length
+    ? { status: "checked", cycles, allCycles: complete }
+    : { status: "checked", cycles };
 }
 
 export async function getDependencyCycleCounts(root: string, state: string | undefined, snapshot: Snapshot): Promise<Map<string, number>> {

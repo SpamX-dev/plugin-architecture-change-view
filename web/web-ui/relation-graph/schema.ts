@@ -28,6 +28,8 @@ export interface FocusedGraphEdge {
   to: string;
   direction: FocusedGraphEdgeDirection;
   count: number;
+  /** Zero-based cycle indexes that include this directed edge. */
+  cycles?: number[];
 }
 
 export interface FocusedGraph {

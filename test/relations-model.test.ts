@@ -49,3 +49,25 @@ test("relations model adapts direct module relations into a focused graph", () =
   ]);
   assert.deepEqual(buildRelationsView({ ready: false }, ".", "Корневой модуль", () => true), { ready: false });
 });
+
+test("relations model marks every cycle membership on a directed graph edge", () => {
+  const site = { file: "index.ts", line: 1, column: 1 };
+  const step = (from: string, to: string) => ({ from, to, use: site });
+  const view = buildRelationsView(
+    relations(
+      [peer("lib", "Библиотека", 1), peer("shared", "Общий модуль", 1)],
+      [peer("shared", "Общий модуль", 1)],
+    ),
+    ".", "Корневой модуль", () => true,
+    [
+      [step(".", "shared"), step("shared", ".")],
+      [step(".", "lib"), step("lib", "shared"), step("shared", ".")],
+    ],
+  );
+  assert.equal(view.ready, true);
+  if (!view.ready) return;
+  const edges = new Map(view.graph.edges.map(edge => [edge.id, edge]));
+  assert.deepEqual(edges.get("incoming:shared")?.cycles, [0, 1]);
+  assert.deepEqual(edges.get("outgoing:shared")?.cycles, [0]);
+  assert.deepEqual(edges.get("outgoing:lib")?.cycles, [1]);
+});

@@ -7,7 +7,7 @@ import test from "node:test";
 import { promisify } from "node:util";
 import { createWorkspaceSession } from "../web/web-backend/workspace-session.js";
 import { directImportEdges } from "../analyse/module-relations/graph.js";
-import { dependencyCycles } from "../analyse/implementation/dependency-cycles.js";
+import { allDependencyCycles, dependencyCycles } from "../analyse/implementation/dependency-cycles.js";
 import { compositionVisibilityFindings } from "../analyse/composition/visibility.js";
 import { GitTreeReader } from "../analyse/git-changes/git-tree.js";
 import { rebuildRelationGraph, readRelationGraph } from "../analyse/module-relations/store.js";
@@ -61,6 +61,22 @@ test("implementation cycles contain a shortest evidenced return path for each cy
   for (const step of cycles.flat()) assert.deepEqual(step.use, { file: step.from + "/index.ts", line: 3, column: 1 });
   assert.deepEqual(dependencyCycles([...edges].reverse(), "a"), cycles);
   assert.deepEqual(dependencyCycles([edge("caller","x"), ...edges], "caller"), []);
+});
+
+test("all dependency cycles keep every simple return path and shared arrows", () => {
+  function edge(from: string, to: string) {
+    const use = { file: from + "/index.ts", line: 3, column: 1 };
+    const definition = { file: to + "/index.ts", line: 1, column: 1 };
+    return { from, to, symbols: [{ id: to + "/", name: to, definition, uses: [use] }] };
+  }
+  const edges = [edge("a", "b"), edge("b", "a"), edge("b", "c"), edge("c", "a")];
+  assert.deepEqual(dependencyCycles(edges, "a").map(cycle => cycle.map(step => step.to)), [["b", "a"]]);
+  const complete = allDependencyCycles(edges, "a");
+  assert.deepEqual(complete.map(cycle => cycle.map(step => step.from + "->" + step.to)), [
+    ["a->b", "b->a"],
+    ["a->b", "b->c", "c->a"],
+  ]);
+  assert.deepEqual(allDependencyCycles([...edges].reverse(), "a"), complete);
 });
 
 test("a standalone distribution builds both directions, retains snapshot source and refuses stale rebuilds", async t => {

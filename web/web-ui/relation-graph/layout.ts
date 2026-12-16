@@ -21,7 +21,13 @@ const ROOT_ANCHOR_PADDING = 22;
 export interface FocusedGraphBox { x: number; y: number; width: number; height: number }
 export interface FocusedGraphNodeLayout extends FocusedGraphNode { box: FocusedGraphBox }
 export interface FocusedGraphGroupLayout { role: Exclude<FocusedGraphNodeRole, "root">; box: FocusedGraphBox }
-export interface FocusedGraphEdgeLayout extends FocusedGraphEdge { path: string; weight: number }
+export interface FocusedGraphCyclePath { cycle: number; path: string }
+export interface FocusedGraphEdgeLayout extends FocusedGraphEdge {
+  path: string;
+  weight: number;
+  /** One separately routed copy of the arrow for every cycle that uses this edge. */
+  cyclePaths?: FocusedGraphCyclePath[];
+}
 export interface FocusedGraphLayout {
   width: number;
   height: number;
@@ -40,10 +46,18 @@ function round(value: number) {
   return Math.round(value * 10) / 10;
 }
 
-function curve(from: Point, to: Point, axis: "horizontal" | "vertical") {
+const CYCLE_PATH_GAP = 14;
+
+function curve(from: Point, to: Point, axis: "horizontal" | "vertical", offset = 0) {
   const control = axis === "horizontal"
-    ? { a: { x: from.x + (to.x - from.x) * 0.5, y: from.y }, b: { x: to.x - (to.x - from.x) * 0.5, y: to.y } }
-    : { a: { x: from.x, y: from.y + (to.y - from.y) * 0.5 }, b: { x: to.x, y: to.y - (to.y - from.y) * 0.5 } };
+    ? {
+      a: { x: from.x + (to.x - from.x) * 0.5, y: from.y + offset },
+      b: { x: to.x - (to.x - from.x) * 0.5, y: to.y + offset },
+    }
+    : {
+      a: { x: from.x + offset, y: from.y + (to.y - from.y) * 0.5 },
+      b: { x: to.x + offset, y: to.y - (to.y - from.y) * 0.5 },
+    };
   return `M ${round(from.x)} ${round(from.y)} C ${round(control.a.x)} ${round(control.a.y)}, ` +
     `${round(control.b.x)} ${round(control.b.y)}, ${round(to.x)} ${round(to.y)}`;
 }
@@ -146,7 +160,22 @@ export function layoutFocusedGraph(graph: FocusedGraph): FocusedGraphLayout {
   const rootTopRightStart = rootLayout.box.x + rootLayout.box.width / 2 + ROOT_ANCHOR_PADDING / 2;
   const rootTopRightSpan = rootLayout.box.width / 2 - ROOT_ANCHOR_PADDING * 1.5;
   const route = (edge: FocusedGraphEdge, from: Point, to: Point, axis: "horizontal" | "vertical") => {
-    edgeLayouts.push({ ...edge, path: curve(from, to, axis), weight: Math.min(3.6, 1.4 + Math.log2(edge.count + 1) * 0.45) });
+    const weight = Math.min(3.6, 1.4 + Math.log2(edge.count + 1) * 0.45);
+    const cycles = edge.cycles ?? [];
+    if (!cycles.length) {
+      edgeLayouts.push({ ...edge, path: curve(from, to, axis), weight });
+      return;
+    }
+    const last = cycles.length - 1;
+    edgeLayouts.push({
+      ...edge,
+      path: curve(from, to, axis),
+      weight,
+      cyclePaths: cycles.map((cycle, index) => ({
+        cycle,
+        path: curve(from, to, axis, (index - last / 2) * CYCLE_PATH_GAP),
+      })),
+    });
   };
   [...sideIncoming].sort((left, right) => (byId.get(left.from)!.box.y - byId.get(right.from)!.box.y) ||
     (byId.get(left.from)!.box.x - byId.get(right.from)!.box.x)).forEach((edge, index) => {

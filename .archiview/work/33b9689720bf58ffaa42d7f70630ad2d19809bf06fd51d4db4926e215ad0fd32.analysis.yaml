@@ -285,8 +285,8 @@ results:
     kind: review
     module_id: archiview-implementation
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-2a8d9e9e-fdf8-4d13-a2c7-a703281b81a0
-    check_hash: 5f6cba136089549547ea8f8bb2ccce5bd4afe36804527e3464873d619b08b8de
+    review_id: review-b79e0395-1e18-425e-97be-b83bfd08957a
+    check_hash: da3373f31219a6f3f9b91a93e3bc2f1636fd84ff1788f87d84562f15b14fb249
     check_manifest:
       domain: archiview/module-check/v1
       project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
@@ -295,8 +295,8 @@ results:
       current:
         exists: true
         directory: analyse/implementation
-        self_digest: sha256:b7b3759361824860e0cfa13f99ef77512f5ca043ba83b58693d6d95ec029ca7d
-        subtree_digest: sha256:a7cb353dc3f74604bed01c31b2b3a1a2455078083bd008ea388b7881145c9777
+        self_digest: sha256:6dbb9e0afda64a88162120e4d0897adbb2673b6e873ae0a4b45cd596572d7ece
+        subtree_digest: sha256:80eb80dd293597fa118fb8ae6fc51ba5932032b8d689d470f438191b76660c76
       analyzer:
         name: archiview-structure
         version: 1.1.0
@@ -318,7 +318,7 @@ results:
               digest: sha256:d92cf2152d2280f38c6f5a51cc51c233bc4000f2b8b6d15a594ebf3191038130
               normalization: text-lf/v1
             - path: analyse/implementation/dependency-cycles.ts
-              digest: sha256:884ce16ffe1e6d7e0b3b69ba3f534a3f0c462ad7171008e0ad5d6925e4a9c62c
+              digest: sha256:9db2d8c50bebd73032a437b1a705c2066c1882d18c40c1efb39f8dbc82d503f0
               normalization: text-lf/v1
           contract:
             id: archiview-implementation
@@ -338,11 +338,11 @@ results:
           potential_influence: []
       baseline: null
       baseline_identity: null
-      current_digest: sha256:b8c69ac108646ba2c664316dcc1bad874b623a9f19d487c7b4328404a069007e
-      change_digest: sha256:e2f7a6745e7218ed55d4f95c44fc034c4342caa0d74c4da19346d8f613e4f97a
+      current_digest: sha256:6ccbb27bcd72b937bd546d0d3f7e5b7521ad04a91583e2d6d2be5a29adc0d5bc
+      change_digest: sha256:e434fc39033528ff82fec014135350ec2625f39be2b38369c0981d23907ba3a8
     report:
       schema_version: 1
-      id: review-2a8d9e9e-fdf8-4d13-a2c7-a703281b81a0
+      id: review-b79e0395-1e18-425e-97be-b83bfd08957a
       module:
         id: archiview-implementation
         baseline_path: null
@@ -350,47 +350,54 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-df76b54140eb3fa6f781638b10e9174311ad2a1d69cf53fb0189aac56d43550c
-          digest: sha256:8d1edb2a4276cebaffef45ae17d980a6f07c6f0db35daa043fc8a52fd9578f0d
+          id: working-4c3140c69542f8bde5de5827ed1c0ea6a2a6416c208354b1167adfda5845f98d
+          digest: sha256:9e382c29434caee976c87f5538c5b21ba16f6fda98870c08e0d3625fbb837f02
       analysis:
-        created_at: 2026-11-26T09:56:58.175Z
+        created_at: 2026-12-16T13:32:10.970Z
         analyzer:
           name: archiview-implementation
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:afaa07bb5ab4dacc4ff2c5d8a844bf5379e8c40ba267ce99a95281d0eb64ebe8
+        input_digest: sha256:2849a1f78d47ec12fca6978917589ee9976088f1edbfca6fa0574cf728e466a3
         scope: module
         coverage:
           status: complete
           limitations: []
         model:
-          provider: OpenAI
-          id: gpt-6
+          provider: DeepSeek
+          id: deepseek-flash
         prompt_digest: sha256:1d4509bd1f8b7d02ae924d9faacb82254c7f5ca357d57e997559873a17dac93d
       observed:
         baseline: null
         current:
-          summary: Модуль задаёт правила проверки собственной реализации и восстанавливает
-            по прямым зависимостям циклы, проходящие через выбранный модуль.
+          summary: Модуль задаёт правила проверки собственной реализации и находит циклы в
+            прямых межмодульных связях, проходящие через выбранный модуль.
           responsibilities:
-            - text: Формулирует задание на сверку собственного кода с назначением, границами и
-                инвариантами. Требует доказательств из сохранённых исходников и
-                указывает, как оценить модуль без реализации.
+            - text: Экспортирует инструкцию для проверки соответствия собственного кода
+                назначению, границам и инвариантам с требованием подтверждать
+                выводы сохранёнными фактами и учитывать отсутствие реализации.
               evidence:
                 - snapshot: current
                   fact_id: sha256:8e4534afb0163a2f9884f6a0dc74b8aaa871d3155dea43925021323898a2ac12
-            - text: Отбирает из module.files файлы, распознанные isSource, и дополнительно
-                файлы с именем SKILL.md вне исключённых путей проекта.
+            - text: "Отбирает собственные файлы реализации из переданного модуля: файлы,
+                распознанные isSource, и дополнительно файлы SKILL.md вне
+                исключённых путей проекта."
               evidence:
                 - snapshot: current
                   fact_id: sha256:8e4534afb0163a2f9884f6a0dc74b8aaa871d3155dea43925021323898a2ac12
-            - text: Для каждой исходящей межмодульной связи, по которой можно вернуться к
-                выбранному модулю, строит одну кратчайшую замкнутую цепочку. В
-                каждый шаг переносит концы прямой связи и место использования
-                выбранного на ней символа.
+            - text: Для каждой исходящей связи выбранного модуля, по которой есть обратный
+                путь, строит одну кратчайшую замкнутую цепочку по прямым связям.
+                Каждый шаг несёт from, to и место использования use, взятое у
+                выбранного на ребре символа.
               evidence:
                 - snapshot: current
-                  fact_id: sha256:cc9af1c0292a7d6f3089eba9d3b7bab7105beb82716851f4727643b88fb72748
+                  fact_id: sha256:4356dfba4243b0ffe5163bee888975306e79f93f0dacc61161917326e87a8486
+            - text: Перечисляет простые замкнутые цепочки через выбранный модуль в пределах
+                лимита, отбрасывая петли и дубли, и возвращает результат в
+                детерминированном порядке.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:4356dfba4243b0ffe5163bee888975306e79f93f0dacc61161917326e87a8486
       checks:
         - id: check-1
           contract:
@@ -400,17 +407,19 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: В analysis.ts (строки 5–9) инструкция определяет предмет проверки,
-            а sourceFiles отбирает файлы из переданного модуля. В
-            dependency-cycles.ts (строки 4–40) обратный обход в ширину находит
-            пути к owner. Из его исходящих рёбер функция оставляет те, для
-            которых найден обратный путь. Так она выявляет участие самого
-            выбранного модуля в цикле.
+          explanation: В analysis.ts инструкция задаёт правила проверки собственной
+            реализации, а sourceFiles определяет область собственных файлов. В
+            dependency-cycles.ts обратный поиск в ширину находит для достижимых
+            предшественников следующее ребро на пути к owner, а исходящие рёбра
+            owner отбираются по наличию такого пути. Так выявляется участие
+            выбранного модуля в циклах. allDependencyCycles дополнительно
+            перечисляет все простые циклы через owner. Назначение соответствует
+            фактическим обязанностям.
           evidence:
             - snapshot: current
               fact_id: sha256:8e4534afb0163a2f9884f6a0dc74b8aaa871d3155dea43925021323898a2ac12
             - snapshot: current
-              fact_id: sha256:cc9af1c0292a7d6f3089eba9d3b7bab7105beb82716851f4727643b88fb72748
+              fact_id: sha256:4356dfba4243b0ffe5163bee888975306e79f93f0dacc61161917326e87a8486
         - id: check-2
           contract:
             snapshot: current
@@ -419,35 +428,38 @@ results:
             id: B1
           subject: current
           verdict: consistent
-          explanation: В dependency-cycles.ts (строки 7–35) первое ребро выходит из owner.
-            Для каждой достигнутой вершины next хранит конкретное прямое ребро
-            на пути обратно к owner. Строки 28–38 собирают эти рёбра подряд и
-            добавляют цепочку в результат после возврата к owner. У каждого шага
-            from, to и use взяты с одного ребра. Для use используется первая
-            запись uses выбранного символа. Это опирается на наличие места
-            использования в переданной прямой связи. Весь путь строится по
-            одному переданному набору edges.
+          explanation: Цепочка строится только из переданных прямых связей одного набора
+            edges. В dependencyCycles первое ребро выходит из owner, следующие
+            берутся из next, где для каждой вершины хранится конкретное прямое
+            ребро к owner; цикл замыкается на owner и каждый шаг получает from,
+            to и use. В allDependencyCycles обход по прямым рёбрам возвращается
+            в owner, а self-loops отбрасываются. step для перехода выбирает
+            символ ребра (предпочтительно с идентификатором, оканчивающимся на
+            косую черту) и передаёт в шаг его первое место использования.
+            Поэтому цикл подтверждается замкнутой цепочкой прямых связей с
+            местом использования для каждого перехода при наличии символьных
+            связей с местами использования.
           evidence:
             - snapshot: current
-              fact_id: sha256:cc9af1c0292a7d6f3089eba9d3b7bab7105beb82716851f4727643b88fb72748
+              fact_id: sha256:4356dfba4243b0ffe5163bee888975306e79f93f0dacc61161917326e87a8486
       findings: []
       assessment:
         current:
           verdict: consistent
-          summary: Оба собственных пункта подтверждены. Модуль задаёт область проверки и
-            выявляет межмодульные циклы с указанием места использования для
-            каждого перехода. Собственные инварианты в контракте отсутствуют.
+          summary: "Назначение и граница B1 подтверждены собственным кодом: модуль
+            определяет область и правила проверки реализации и выявляет циклы
+            выбранного модуля с местом использования на каждом переходе.
+            Собственных инвариантов контракт не задаёт."
         change:
           verdict: not_applicable
-          summary: Экспорт содержит только выбранный снимок. Базовый снимок для сравнения
-            отсутствует.
+          summary: Первый анализ без базового снимка.
     manifest:
       schema_version: 1
       comparison:
         baseline: null
         current:
-          id: working-df76b54140eb3fa6f781638b10e9174311ad2a1d69cf53fb0189aac56d43550c
-          digest: sha256:8d1edb2a4276cebaffef45ae17d980a6f07c6f0db35daa043fc8a52fd9578f0d
+          id: working-4c3140c69542f8bde5de5827ed1c0ea6a2a6416c208354b1167adfda5845f98d
+          digest: sha256:9e382c29434caee976c87f5538c5b21ba16f6fda98870c08e0d3625fbb837f02
       module:
         id: archiview-implementation
         baseline_path: null
@@ -485,20 +497,20 @@ results:
       context: {}
       analysis_type: implementation
       source_snapshot:
-        id: working-df76b54140eb3fa6f781638b10e9174311ad2a1d69cf53fb0189aac56d43550c
-        digest: sha256:df76b54140eb3fa6f781638b10e9174311ad2a1d69cf53fb0189aac56d43550c
-      source_head: a01e0166d2b853bc85b9ea49e163005902d9c8b8
-      source_captured_at: 2026-11-26T09:56:58.066Z
+        id: working-4c3140c69542f8bde5de5827ed1c0ea6a2a6416c208354b1167adfda5845f98d
+        digest: sha256:4c3140c69542f8bde5de5827ed1c0ea6a2a6416c208354b1167adfda5845f98d
+      source_head: bcb4438244f82717a3dfd718b0c90b221009ab74
+      source_captured_at: 2026-12-16T13:32:10.885Z
       review_scope: self
       model:
-        provider: OpenAI
-        id: gpt-6
+        provider: DeepSeek
+        id: deepseek-flash
       prompt_digest: sha256:1d4509bd1f8b7d02ae924d9faacb82254c7f5ca357d57e997559873a17dac93d
     baseline: null
     current:
       schema_version: 2
-      id: working-df76b54140eb3fa6f781638b10e9174311ad2a1d69cf53fb0189aac56d43550c
-      digest: sha256:8d1edb2a4276cebaffef45ae17d980a6f07c6f0db35daa043fc8a52fd9578f0d
+      id: working-4c3140c69542f8bde5de5827ed1c0ea6a2a6416c208354b1167adfda5845f98d
+      digest: sha256:9e382c29434caee976c87f5538c5b21ba16f6fda98870c08e0d3625fbb837f02
       kind: working
       complete: true
       modules:
@@ -543,10 +555,10 @@ results:
               hash: 3c162e2fdb8f08bb00f50f787356ebeec3ed4106
               mode: "100644"
             - path: analyse/implementation/dependency-cycles.ts
-              hash: 5f824f0a45c4d587aa8372e17902ac33b4b14661
+              hash: 14b05ec6fb68881a1e8e0bc6df97a3c53d4dc7e4
               mode: "100644"
           sourceFiles: 2
-          fingerprint: sha256:79fd527550e9d679e9749be80eff6b00a4b469ceeb0a95cf8f5ab86da5ccf769
+          fingerprint: sha256:50242bf4e616e541c8e2ecbe540e450598334e56e56a233162504756ad2a80d2
       facts:
         - id: sha256:2985479771ec868b03767d0240873cf05458e52a6e90c18017d67bf6e9aa1c7c
           kind: file
@@ -595,14 +607,33 @@ results:
             export function sourceFiles(module: SnapshotModule) {
               return module.files.filter(file => isSource(file.path) || file.path.split("/").at(-1) === "SKILL.md" && !excludedProjectPath(file.path));
             }
-        - id: sha256:cc9af1c0292a7d6f3089eba9d3b7bab7105beb82716851f4727643b88fb72748
+        - id: sha256:4356dfba4243b0ffe5163bee888975306e79f93f0dacc61161917326e87a8486
           kind: file
           path: analyse/implementation/dependency-cycles.ts
           start_line: 1
-          end_line: 42
+          end_line: 114
           text: >
             import type { CycleStep, RelationEdge } from
             "../../framework/module-relations/types.js";
+
+
+            function step(edge: RelationEdge): CycleStep {
+              const symbol = edge.symbols.find(s => s.id.endsWith("/")) ?? edge.symbols[0];
+              return { from: edge.from, to: edge.to, use: symbol.uses[0] };
+            }
+
+
+            function cycleKey(cycle: readonly CycleStep[]) {
+              return cycle.map(entry => entry.from + "\u0000" + entry.to).join("\u0001");
+            }
+
+
+            function compareCycles(left: readonly CycleStep[], right: readonly
+            CycleStep[]) {
+              return left[0].to.localeCompare(right[0].to) ||
+                left.length - right.length ||
+                left.map(entry => entry.to).join("\u0000").localeCompare(right.map(entry => entry.to).join("\u0000"));
+            }
 
 
             /** One shortest closed path through each participating outgoing
@@ -638,8 +669,7 @@ results:
                 const cycle: CycleStep[] = [];
                 let edge = first;
                 for (;;) {
-                  const symbol = edge.symbols.find(s => s.id.endsWith("/")) ?? edge.symbols[0];
-                  cycle.push({ from: edge.from, to: edge.to, use: symbol.uses[0] });
+                  cycle.push(step(edge));
                   if (edge.to === owner) break;
                   edge = next.get(edge.to)!;
                 }
@@ -647,17 +677,77 @@ results:
               }
               return cycles;
             }
+
+
+            /**
+             * All simple closed paths through the selected module, up to the supplied limit.
+             * The result is deterministic and includes the shortest path returned for each outgoing dependency.
+             */
+            export function allDependencyCycles(edges: RelationEdge[], owner:
+            string, limit = 256): CycleStep[][] {
+              const outgoing = new Map<string, RelationEdge[]>();
+              const predecessors = new Map<string, string[]>();
+              for (const edge of edges) {
+                if (edge.from === edge.to) continue;
+                const list = outgoing.get(edge.from);
+                if (list) list.push(edge);
+                else outgoing.set(edge.from, [edge]);
+                const reverse = predecessors.get(edge.to);
+                if (reverse) reverse.push(edge.from);
+                else predecessors.set(edge.to, [edge.from]);
+              }
+              for (const list of outgoing.values()) list.sort((left, right) => left.to.localeCompare(right.to));
+
+              // Only nodes with a path back to the owner can close a cycle through it.
+              const canReachOwner = new Set([owner]);
+              const queue = [owner];
+              for (let index = 0; index < queue.length; index++) {
+                for (const previous of predecessors.get(queue[index]) ?? []) {
+                  if (canReachOwner.has(previous)) continue;
+                  canReachOwner.add(previous);
+                  queue.push(previous);
+                }
+              }
+
+              const cycles: CycleStep[][] = [];
+              const cycleKeys = new Set<string>();
+              const visited = new Set([owner]);
+              const path: RelationEdge[] = [];
+              const visit = (node: string) => {
+                for (const edge of outgoing.get(node) ?? []) {
+                  if (cycles.length >= limit) return;
+                  if (!canReachOwner.has(edge.to)) continue;
+                  if (edge.to === owner) {
+                    const cycle = [...path, edge].map(step);
+                    const key = cycleKey(cycle);
+                    if (!cycleKeys.has(key)) {
+                      cycleKeys.add(key);
+                      cycles.push(cycle);
+                    }
+                    continue;
+                  }
+                  if (visited.has(edge.to)) continue;
+                  visited.add(edge.to);
+                  path.push(edge);
+                  visit(edge.to);
+                  path.pop();
+                  visited.delete(edge.to);
+                }
+              };
+              visit(owner);
+              return cycles.sort(compareCycles);
+            }
       diagnostics: []
       evidenceLimitations: []
       scoped: true
       observations:
         archiview-implementation:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 6
-          grasp: 3
-          implementation: 5
-      scope_digest: sha256:9b8e6e4d8a085a271105acf9abad132b6b29d9f13f2ae8ad7610078c59ab444e
-    input_digest: sha256:5a498241e5319fbba72cf90d7159949202fedadbee59215f944d06bcc479f6a2
-    result_digest: sha256:c5d860c7e6cb3ac177f1ee8a3d14a3110665f0bee9263345fcfb30d84627b265
-    content_digest: sha256:d4f09906cdcd873f3d08326a00785d7437f5b20f78491a33119063e964149a7f
-    registration_order: 989
+          revision: 7
+          composition: 3
+          implementation: 6
+      scope_digest: sha256:d9d0a8d147f21bf29e4b6f3fa4766b70c4037994783da09c4c72560d319ef92e
+    input_digest: sha256:9cb05e388d176b37dcb48dea4a5a44a506fcaf266bb956cab8a4440d8ad29ef2
+    result_digest: sha256:08d0c23e344a352519f3db7c324471be492cc7507c8bd05390937f2a0ef4ae68
+    content_digest: sha256:a0790ace6e36d12ded9e41a65139207c4e955e568c6443fcdae16b035c25bde4
+    registration_order: 1147

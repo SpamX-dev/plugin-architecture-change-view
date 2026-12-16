@@ -101,11 +101,15 @@ export function createRelationsPanel(
         renderDependencyCycles(content, result, directory => modules.get(directory)?.title ?? directory, openSite);
         action.hidden = !current || result.status !== "unindexed";
       } else {
+        // Cycle highlighting is optional: the graph stays usable when the cycle check fails.
+        const cycleRequest = client.getDependencyCycles(args).catch(() => undefined);
         const data = await client.getRelations(args);
+        const cycleCheck = await cycleRequest;
         if (!box.isConnected) return;
         action.textContent = data.ready ? "Перестроить связи проекта" : "Построить связи проекта";
+        const cycles = cycleCheck?.status === "checked" ? (cycleCheck.allCycles ?? cycleCheck.cycles) : [];
         const model = buildRelationsView(data, module.directory, module.title || module.name || module.directory,
-          directory => modules.has(directory));
+          directory => modules.has(directory), cycles);
         if (!model.ready) {
           modeHost.replaceChildren();
           content.replaceChildren(el("p", "empty-state", "Связи ещё не построены для этого снимка. Индексатор поддерживает TypeScript и JavaScript."));

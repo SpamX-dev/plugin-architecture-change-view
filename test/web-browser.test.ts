@@ -289,6 +289,50 @@ test("relation graph fills the panel, switches views without reloading and recen
   assert.equal(fitsViewport, true);
 });
 
+test("relation graph colors each cycle and duplicates an arrow shared by several cycles", browserOptions, async t => {
+  const defer = await fixtureCleanup(t);
+  const root = await browserProject(defer);
+  await mkdir(path.join(root, "src/a"), { recursive: true });
+  await mkdir(path.join(root, "src/b"), { recursive: true });
+  await writeModuleTree(root, {
+    "browser-project": ".", "browser-feature": "src", "browser-a": "src/a", "browser-b": "src/b",
+  });
+  const contract = (id: string, title: string) => stringify({
+    schema_version: 1, id, title, kind: "module", purpose: "Предоставлять функцию", boundaries: {}, invariants: {},
+  });
+  for (const [id, title] of [["browser-a", "Модуль А"], ["browser-b", "Модуль Б"]]) {
+    await writeFile(path.join(root, ".archiview/modules", id + ".yaml"), contract(id, title));
+  }
+  await writeFile(path.join(root, "main.ts"),
+    'import { a } from "./src/a/index.js";\nexport const rootValue = 1;\nexport const result = a;\n');
+  await writeFile(path.join(root, "src/a/index.ts"),
+    'import { rootValue } from "../../main.js";\nimport { b } from "../b/index.js";\nexport const a = rootValue + b;\n');
+  await writeFile(path.join(root, "src/b/index.ts"),
+    'import { rootValue } from "../../main.js";\nexport const b = rootValue;\n');
+  const app = await createArchiView({ root });
+  const view = await app.getComparison();
+  await app.buildRelations({ view: view.id, path: "." });
+  const page = await (await browserContext(defer)).newPage();
+  await page.goto(await listen(defer, app.server));
+  await page.locator('.tree-row[data-directory="."]').click();
+  await page.getByRole("tab", { name: "Связи" }).click();
+  const graph = page.getByRole("region", { name: "Граф прямых зависимостей" });
+  await graph.waitFor();
+  const cyclic = graph.locator(".relation-graph-edge.is-cyclic");
+  await cyclic.first().waitFor();
+  const shared = graph.locator('.relation-graph-edge.is-cyclic[data-from="."][data-to="src/a"]');
+  assert.equal(await shared.count(), 2);
+  const sharedColors = await shared.evaluateAll(nodes =>
+    nodes.map(node => getComputedStyle(node).stroke));
+  assert.equal(new Set(sharedColors).size, 2);
+  assert.deepEqual(
+    await cyclic.evaluateAll(nodes => [...new Set(nodes.map(node => (node as SVGPathElement).dataset.cycle))].sort()),
+    ["0", "1"],
+  );
+  assert.equal(await graph.locator('.relation-graph-edge.is-cyclic[data-from="src/a"][data-to="."]').count(), 1);
+  assert.equal(await graph.locator('.relation-graph-edge.is-cyclic[data-from="src/b"][data-to="."]').count(), 1);
+});
+
 test("implementation and tree flag indexed cycles and clear them when the working snapshot changes", browserOptions, async t => {
   const defer = await fixtureCleanup(t);
   const root = await browserProject(defer);
