@@ -358,7 +358,7 @@ results:
     kind: review
     module_id: archiview-module-relations
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-e4dc4fdf-5e58-4d7f-8d0c-a54c52897d2f
+    review_id: review-10853993-aaf5-497b-9cac-90700f5f6098
     check_hash: 02f1e27d80c07f8ebc18afbc53bee6e867558bc3a72c0cdcff1cece44c9c4efa
     check_manifest:
       domain: archiview/module-check/v1
@@ -428,7 +428,7 @@ results:
       change_digest: sha256:ed8f52f725a2d404edf917cf5c4cd939cea54f6e73f441a5af81971d34256688
     report:
       schema_version: 1
-      id: review-e4dc4fdf-5e58-4d7f-8d0c-a54c52897d2f
+      id: review-10853993-aaf5-497b-9cac-90700f5f6098
       module:
         id: archiview-module-relations
         baseline_path: null
@@ -436,46 +436,71 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-a1ba531d2a55f15e27ea0c17f120e2416083ec09ec085e3aee42d5afe6a97efb
-          digest: sha256:0e5ff72487cb1a4fe333e597e942795a9c9f365a773c0ff312d3b740026c8826
+          id: working-6654b830be8d582655481e5082620dd8f4a2a9dbc1c0b0be0be55ec7aeb21c20
+          digest: sha256:37351b7d1fab3264553eb097a83fb8479da2028df357edf29d069ef806530e3a
       analysis:
-        created_at: 2026-11-26T11:39:37.372Z
+        created_at: 2026-12-16T07:20:55.853Z
         analyzer:
           name: archiview-implementation
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:4acdccf6bcbc48afe1661ded7b8c49002a9bae663cf45f6ea031f759a94fd217
+        input_digest: sha256:c679b4730d6cadfd01bb60da0e8c05b707363d1a9013f531a1d09959142ef929
         scope: module
         coverage:
           status: complete
           limitations: []
         model:
-          provider: openai
-          id: gpt-6
-        prompt_digest: sha256:477a5a8658412ce21749e4e6f1eda6a365d28f74cd80cc0be17a0e8101260146
+          provider: DeepSeek
+          id: deepseek-flash
+        prompt_digest: sha256:1d4509bd1f8b7d02ae924d9faacb82254c7f5ca357d57e997559873a17dac93d
       observed:
         baseline: null
         current:
-          summary: Модуль строит прямые связи по символам и точно разрешённым целям
-            импортов, сохраняет граф и его источники по входам снимка. Новый
-            потребитель использует ту же область поддерживаемых файлов.
+          summary: "Собственный код строит и сохраняет граф прямых связей модулей
+            выбранного снимка: SCIP-индексация исходников JavaScript/TypeScript
+            (включая файлы вне tsconfig через временный проект), извлечение
+            однозначных определений и обращений, отбор связей по литералам
+            импорта/реэкспорта с сохранением мест использования и текстов,
+            чтение графа по ключу содержимого снимка и представление
+            входящих/исходящих связей модуля."
           responsibilities:
-            - text: Определяет ближайшую цель импорта и объединяет места использования по
-                направлению между владельцами.
-              evidence:
-                - snapshot: current
-                  fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
-                - snapshot: current
-                  fact_id: sha256:1bf46eb821f33465baeca0f253f18c74ce9dc4a59659dc24b80fcdd00ad70f9a
-            - text: Выбирает поддерживаемые файлы, достраивает недостающую часть индекса и
-                сохраняет граф по ключу проверенного рабочего дерева.
+            - text: "Строит SCIP-индекс исходников TypeScript и JavaScript снимка поставляемым
+                индексатором: явные tsconfig/jsconfig и временный выведенный
+                проект для файлов вне конфигураций; при неполном индексировании
+                останавливается с ошибкой."
               evidence:
                 - snapshot: current
                   fact_id: sha256:507ed8438966b19eea9784e711d0eb3a15e658449451289351e72d16597d700b
                 - snapshot: current
                   fact_id: sha256:a0afc5ef470808085c57307a77ecec714271080618c0b5071fac2022766fcce1
-            - text: Отдаёт входящие и исходящие связи модуля с сохранённым текстом
-                использований.
+            - text: Извлекает рёбра между разными модулями по однозначным определениям
+                символов, сохраняет определения и места использования и
+                пропускает неоднозначные определения, связи внутри одного
+                владельца и обращения к файлам вне модулей.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
+            - text: "Оставляет прямые связи по литералам импорта и реэкспорта: сопоставляет
+                литерал с разрешённым файлом через TypeScript (включая
+                type-only, JSDoc, динамический импорт и require/createRequire),
+                относит связь к модулю-владельцу цели и не показывает дальний
+                модуль при реэкспорте через фасад."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
+                - snapshot: current
+                  fact_id: sha256:1bf46eb821f33465baeca0f253f18c74ce9dc4a59659dc24b80fcdd00ad70f9a
+            - text: Сохраняет граф в состоянии проекта под ключом содержимого снимка,
+                проверяет полноту индекса (indexed === eligible) и неизменность
+                рабочего дерева до и после сборки, а при чтении отклоняет
+                неполные и устаревшие для рабочего дерева графы.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:507ed8438966b19eea9784e711d0eb3a15e658449451289351e72d16597d700b
+            - text: "Представляет связи модуля: входящие и исходящие рёбра с символами,
+                местами использования и текстом строки, с сортировкой по имени
+                модуля; определяет применимость связей по наличию поддерживаемых
+                исходников в снимке."
               evidence:
                 - snapshot: current
                   fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
@@ -490,17 +515,21 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: extractEdges сопоставляет ссылки из документов SCIP с однозначными
-            определениями. directImportEdges ограничивает кандидатов связями с
-            подтверждёнными импортами, а store сохраняет координаты и исходный
-            текст для каждого подтверждения.
+          explanation: "Назначение выполняется собственным кодом модуля: extractEdges
+            группирует однозначные определения и обращения символов по
+            владельцам-модулям, directImportEdges оставляет связи по литералам
+            импорта/реэкспорта, а moduleRelations отдаёт входящие и исходящие
+            связи с местами использования и текстом строк. store.ts строит
+            SCIP-индекс, сохраняет граф с рёбрами и текстами файлов и читает его
+            по ключу содержимого снимка. Обязанностей вне назначения не
+            обнаружено."
           evidence:
             - snapshot: current
               fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
             - snapshot: current
-              fact_id: sha256:1bf46eb821f33465baeca0f253f18c74ce9dc4a59659dc24b80fcdd00ad70f9a
-            - snapshot: current
               fact_id: sha256:507ed8438966b19eea9784e711d0eb3a15e658449451289351e72d16597d700b
+            - snapshot: current
+              fact_id: sha256:1bf46eb821f33465baeca0f253f18c74ce9dc4a59659dc24b80fcdd00ad70f9a
         - id: check-2
           contract:
             snapshot: current
@@ -509,9 +538,13 @@ results:
             id: B1
           subject: current
           verdict: consistent
-          explanation: store формирует карту владельцев из собственных файлов модулей
-            снимка. projectDocuments ограничивает документы этой картой, а
-            extractEdges исключает совпадающего владельца.
+          explanation: Владельцы файлов берутся из модулей выбранного снимка (owners в
+            store.ts), SCIP-документы фильтруются по принадлежности владельцу и
+            поддерживаемому расширению (projectDocuments). extractEdges
+            соединяет обращения только с однозначными определениями из этих
+            документов и пропускает связи внутри одного владельца (from === to);
+            неоднозначные определения и обращения к файлам вне модулей в граф не
+            попадают. Исключённые каталоги отсекаются при построении owners.
           evidence:
             - snapshot: current
               fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
@@ -525,14 +558,20 @@ results:
             id: B2
           subject: current
           verdict: consistent
-          explanation: indexImportSites использует разрешение TypeScript для литерала
-            импорта или реэкспорта. directImportEdges оставляет зависимости к
-            непосредственно названному файлу, включая границы реэкспорта.
+          explanation: "directImportEdges оставляет в ребре только символы, чей файл
+            определения совпадает с файлом, разрешённым для литерала импорта или
+            реэкспорта; ближайший модуль определяется владельцем этого файла.
+            Символы, реэкспортированные из другого модуля, не создают ребро к
+            дальнему модулю: связь остаётся с ближайшим модулем, а места импорта
+            фиксируются по позиции литерала (indexImportSites) и обращениям в
+            файлах с прямым импортом."
           evidence:
             - snapshot: current
               fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
             - snapshot: current
               fact_id: sha256:1bf46eb821f33465baeca0f253f18c74ce9dc4a59659dc24b80fcdd00ad70f9a
+            - snapshot: current
+              fact_id: sha256:507ed8438966b19eea9784e711d0eb3a15e658449451289351e72d16597d700b
         - id: check-4
           contract:
             snapshot: current
@@ -541,14 +580,20 @@ results:
             id: B3
           subject: current
           verdict: consistent
-          explanation: supportsFile задаёт семейства TS и JS включая расширения JSX, TSX,
-            CommonJS и ESM. hasRelationSources проверяет ту же маску и
-            исключения, что и подготовка индексируемого набора.
+          explanation: "Связи определяет поставляемый индексатор
+            @sourcegraph/scip-typescript: store.ts запускает его worker (в
+            сборке — встроенный) по tsconfig/jsconfig снимка, а для файлов вне
+            конфигураций собирает временный выведенный проект (inferredProject).
+            Набор поддерживаемых языков задаёт supportsFile (расширения
+            JavaScript и TypeScript); литералы импорта/реэкспорта разбирает
+            TypeScript-парсер того же индексатора (import-sites.mjs)."
           evidence:
+            - snapshot: current
+              fact_id: sha256:507ed8438966b19eea9784e711d0eb3a15e658449451289351e72d16597d700b
             - snapshot: current
               fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
             - snapshot: current
-              fact_id: sha256:507ed8438966b19eea9784e711d0eb3a15e658449451289351e72d16597d700b
+              fact_id: sha256:a0afc5ef470808085c57307a77ecec714271080618c0b5071fac2022766fcce1
             - snapshot: current
               fact_id: sha256:1bf46eb821f33465baeca0f253f18c74ce9dc4a59659dc24b80fcdd00ad70f9a
         - id: check-5
@@ -559,23 +604,28 @@ results:
             id: I1
           subject: current
           verdict: consistent
-          explanation: Ключ графа включает происхождение, владельцев, пути, хэши и режимы
-            файлов. Пропущенные файлы индексируются дополнительно. Оставшиеся
-            пропуски прерывают публикацию. Перед записью графа входы
-            перепроверяются, чтение сверяет ключ снимка и полноту
-            индексирования.
+          explanation: "Охват проверяется явно: eligible — все подходящие исходники
+            снимка; если SCIP не проиндексировал хотя бы один из них, сборка
+            завершается INCOMPLETE_VIEW, а чтение отклоняет граф с indexed !==
+            eligible. Привязка к содержимому: ключ графа — digest корня и путей,
+            хешей и режимов файлов модулей; путь хранения и graph.inputs
+            проверяются при чтении, а verifyInputs дважды сверяет рабочее дерево
+            с ключом до и после сборки."
           evidence:
             - snapshot: current
               fact_id: sha256:507ed8438966b19eea9784e711d0eb3a15e658449451289351e72d16597d700b
             - snapshot: current
-              fact_id: sha256:a0afc5ef470808085c57307a77ecec714271080618c0b5071fac2022766fcce1
+              fact_id: sha256:bd2b39eb49d406e122889bb860f6a395e0033b473130d04b0116e01037a81623
       findings: []
       assessment:
         current:
           verdict: consistent
-          summary: Модуль строит прямые связи по символам и точно разрешённым целям
-            импортов, сохраняет граф и его источники по входам снимка. Новый
-            потребитель использует ту же область поддерживаемых файлов.
+          summary: Граф прямых связей модулей строится поставляемым SCIP-индексатором,
+            отбирает связи по литералам импорта/реэкспорта с ближайшим
+            модулем-целью, сохраняет места использования и читается с привязкой
+            к содержимому снимка при обязательном полном охвате поддерживаемых
+            исходников. Расхождений с назначением, границами B1–B3 и инвариантом
+            I1 не установлено.
         change:
           verdict: not_applicable
           summary: Первый анализ без базового снимка.
@@ -584,8 +634,8 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-a1ba531d2a55f15e27ea0c17f120e2416083ec09ec085e3aee42d5afe6a97efb
-          digest: sha256:0e5ff72487cb1a4fe333e597e942795a9c9f365a773c0ff312d3b740026c8826
+          id: working-6654b830be8d582655481e5082620dd8f4a2a9dbc1c0b0be0be55ec7aeb21c20
+          digest: sha256:37351b7d1fab3264553eb097a83fb8479da2028df357edf29d069ef806530e3a
       module:
         id: archiview-module-relations
         baseline_path: null
@@ -643,20 +693,20 @@ results:
       context: {}
       analysis_type: implementation
       source_snapshot:
-        id: working-a1ba531d2a55f15e27ea0c17f120e2416083ec09ec085e3aee42d5afe6a97efb
-        digest: sha256:a1ba531d2a55f15e27ea0c17f120e2416083ec09ec085e3aee42d5afe6a97efb
-      source_head: a01e0166d2b853bc85b9ea49e163005902d9c8b8
-      source_captured_at: 2026-11-26T11:39:37.252Z
+        id: working-6654b830be8d582655481e5082620dd8f4a2a9dbc1c0b0be0be55ec7aeb21c20
+        digest: sha256:6654b830be8d582655481e5082620dd8f4a2a9dbc1c0b0be0be55ec7aeb21c20
+      source_head: d76361933610679aa64c83b8c738461c13e094b3
+      source_captured_at: 2026-12-16T07:12:29.746Z
       review_scope: self
       model:
-        provider: openai
-        id: gpt-6
-      prompt_digest: sha256:477a5a8658412ce21749e4e6f1eda6a365d28f74cd80cc0be17a0e8101260146
+        provider: DeepSeek
+        id: deepseek-flash
+      prompt_digest: sha256:1d4509bd1f8b7d02ae924d9faacb82254c7f5ca357d57e997559873a17dac93d
     baseline: null
     current:
       schema_version: 2
-      id: working-a1ba531d2a55f15e27ea0c17f120e2416083ec09ec085e3aee42d5afe6a97efb
-      digest: sha256:0e5ff72487cb1a4fe333e597e942795a9c9f365a773c0ff312d3b740026c8826
+      id: working-6654b830be8d582655481e5082620dd8f4a2a9dbc1c0b0be0be55ec7aeb21c20
+      digest: sha256:37351b7d1fab3264553eb097a83fb8479da2028df357edf29d069ef806530e3a
       kind: working
       complete: true
       modules:
@@ -1378,11 +1428,11 @@ results:
       observations:
         archiview-module-relations:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 389
-          grasp: 2
-          implementation: 15
-      scope_digest: sha256:189753acd611641b46e2a10e22ce037b5502646c37ae301c33d63a9fff7c004e
-    input_digest: sha256:61e93ac317df0bdfd7cf4926d2ae945d11069c397613e77a620433b0691859c5
-    result_digest: sha256:e7363e6257b7bec27edeb7d0689b565ed006d2a46e44068284b52337f4ec4d22
-    content_digest: sha256:a813abb1ce243db76348f768eb9b242346ea93b28821be0bd03dc6917f23c69c
-    registration_order: 1022
+          revision: 394
+          composition: 4
+          implementation: 20
+      scope_digest: sha256:e2e9d535d631ee0f4f9f1794c0fbaabb9092ebc3a65599da489b6021d63e79b5
+    input_digest: sha256:a089cc933fa39cf54a657e52ac513f891257eed700d3809bed81eecc543a3bfa
+    result_digest: sha256:dafdb11bc4d9de0f3706b62b026a7154b317babcfb4824e46e055dd258aa05ec
+    content_digest: sha256:d86db09370d70285800dbb7a0ab9472f1cd48765732b93a027220c0dc5edf6a0
+    registration_order: 1124

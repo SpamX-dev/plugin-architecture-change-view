@@ -1,4 +1,4 @@
-import type { Check, EvidenceReference, Observation, ReviewBundle, ReviewRenderOptions, ClauseReference } from "../view-model/types.js";
+import type { Check, EvidenceReference, Observation, ReviewBundle, ReviewRenderOptions, ClauseReference, ModuleDetail } from "../view-model/types.js";
 import { compositionParticipants } from "../../../framework/ai-report/types.js";
 import { findingDecision } from "./finding-decision.js";
 import { el } from "./dom.js";
@@ -13,6 +13,17 @@ const verdicts: Record<string, string> = { consistent: "Согласуется",
 const kinds = { boundary_violation: "Выход за границы", invariant_violation: "Нарушение инварианта",
   undeclared_responsibility: "Неописанная обязанность", responsibility_gap: "Разрыв ответственности",
   contract_conflict: "Конфликт контракта", missing_contract: "Нет контракта v1" };
+
+export function renderCompositionIssues(panel: HTMLElement, issues: NonNullable<ModuleDetail["compositionIssues"]>) {
+  for (const issue of issues) {
+    const card = el("article", "finding-card error");
+    card.dataset.compositionIssue = "";
+    card.append(el("div", "finding-meta", "Нарушение композиции"), el("h3", "", issue.summary));
+    for (const file of issue.files ?? []) card.append(el("p", "", file));
+    for (const {file, line, column} of issue.evidence ?? []) card.append(el("p", "", file + ":" + line + ":" + column));
+    panel.append(card);
+  }
+}
 
 /**
  * Основной список показывает собственные пункты выбранного состояния. Старые
@@ -119,8 +130,10 @@ export function renderReview(panel: HTMLElement, bundle: ReviewBundle, options: 
     if (!participants.length) body.append(el("p", "", "У модуля нет непосредственных детей."));
     for (const item of participants) {
       const card = el("article", "check-card");
-      card.append(el("h4", "", item.moduleId), el("p", "", (item.role === "utility" ? "Утилита" : "Исполнитель") + " · " + item.task));
-      if (item.role === "utility") card.append(el("p", "", "Потребители: " + (item.consumers?.join(", ") || "не установлены")));
+      const role = options.compositionKind === "aggregator" ? "Участник" : item.role === "utility" ? "Утилита" : "Исполнитель";
+      card.append(el("h4", "", item.moduleId), el("p", "", role + " · " + item.task));
+      if (item.role === "utility" && options.compositionKind !== "aggregator")
+        card.append(el("p", "", "Потребители: " + (item.consumers?.join(", ") || "не установлены")));
       card.append(el("p", "", item.assessment));
       body.append(card);
     }

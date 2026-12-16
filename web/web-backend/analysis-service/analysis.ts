@@ -3,7 +3,7 @@ import type { ReportStore } from "../../../analyse/module-review/report-store.js
 import type { SnapshotStore } from "../../../analyse/git-changes/snapshot-store.js";
 import type { Snapshot, SnapshotReference, ComparisonModule } from "../../../framework/snapshots/types.js";
 import type { SessionView } from "../../../module-operations/session-view.js";
-import { analysisInstructions } from "../../../analyse/module-review/analysis-scope.js";
+import { analysisApplicabilityError, analysisInstructions } from "../../../analyse/module-review/analysis-scope.js";
 import type { AnalysisType, ReviewManifest } from "../../../framework/ai-report/types.js";
 import { normalizeAnalysisType } from "../../../framework/ai-report/types.js";
 import type { DependencySelector, ReviewEntry } from "../../../framework/static-report/types.js";
@@ -168,6 +168,10 @@ export class AnalysisRequests {
     const selected = module.after ?? module.before;
     if (!module.moduleId || selected?.document.state !== "documented")
       throw new Error("Сначала подготовьте корректный контракт модуля");
+    if (analysisType) {
+      const message = analysisApplicabilityError(analysisType, view.currentSnapshot, selected);
+      if (message) throw new ApplicationError("INVALID_ARGUMENT", message);
+    }
     const id = randomUUID();
     const directory = requestDirectory(this.store, id);
     await assertStateLocation(this.store.root, this.store.directory, directory);

@@ -15,6 +15,8 @@ import { canonical } from "../framework/serialization/digest.js";
 import { moduleReportName } from "../analyse/module-review/report-store.js";
 import type { DocumentDiffLine, ModuleDetail, ModuleSummary } from "./api.js";
 import type { SessionView } from "./session-view.js";
+import { aggregatorSourceIssue, compositionChildren } from "../analyse/composition/analysis.js";
+import { applicableAnalysisTypes } from "../analyse/module-review/analysis-scope.js";
 
 /** Метаданные базы, необходимые интерфейсу без передачи всех документов. */
 export function metadata(snapshot: Snapshot) {
@@ -103,6 +105,19 @@ export function moduleSummary(entry: SessionView["modules"][number]): ModuleSumm
   return { ...module, filesChanged: changes.length, filesStatus: filesStatus(changes, module.status === "initial"),
     contractStatus: contractStatus(entry), ...(roles.length ? { roles } : {}),
     ...(isPrototype((after ?? before)?.document.contract) ? { prototypeModule: true } : {}) };
+}
+
+export function populateAnalysisApplicability(modules: SessionView["modules"], current: Snapshot, baseline: Snapshot | null) {
+  const currentChildren = compositionChildren(current.modules);
+  const baselineChildren = compositionChildren(baseline?.modules ?? []);
+  for (const entry of modules) {
+    const module = entry.after ?? entry.before;
+    if (!module) continue;
+    const children = entry.after ? currentChildren : baselineChildren;
+    entry.analysisApplicable = applicableAnalysisTypes(module, children.has(module.directory));
+    const issue = aggregatorSourceIssue(module);
+    if (issue) entry.compositionIssues = [issue];
+  }
 }
 
 export function reviewSummary(matching: ReviewEntry[], model: ReportModel) {

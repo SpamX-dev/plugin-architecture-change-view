@@ -270,8 +270,8 @@ results:
     kind: review
     module_id: archiview-analyse
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-b0b1689b-0be2-4f32-a70a-92aff743e90a
-    check_hash: 5228ac42bddaf9930635557b11f81580c16b2c76dd07cdcf1f98356fa1469228
+    review_id: review-dcffea44-6ef7-4d0b-a0e7-f146865409c3
+    check_hash: 05af5555c970a416eff5b2af2cfaece8dfbcd16b5395d8866078f9978fc1be76
     check_manifest:
       domain: archiview/module-check/v1
       project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
@@ -281,7 +281,7 @@ results:
         exists: true
         directory: analyse
         self_digest: sha256:9ff26a36a98726d1ca5e81b84a15ba961ab4fda35cc39f12e1db651de1a4b790
-        subtree_digest: sha256:39e3db66946f08cd568866aa81fb5839153a6e53fffece67df169a72fb390c4b
+        subtree_digest: sha256:0fbcec1a4612f0fb31ab11c40d270040891b4bd562af625fd1d8a6c661004e28
       analyzer:
         name: archiview-structure
         version: 1.1.0
@@ -314,9 +314,13 @@ results:
                 id: archiview-composition
                 kind: module
                 purpose: Определять область и правила проверки согласованности контрактов в
-                  композиции модуля.
+                  композиции модуля и выявлять нарушения объявленных границ
+                  компоновки по прямым связям.
                 boundaries:
-                  B1: Композиция охватывает выбранный модуль и его непосредственных детей.
+                  B1: Проверка согласованности контрактов охватывает выбранный модуль и его
+                    непосредственных детей.
+                  B2: Проверка границ компоновки использует прямые связи выбранного снимка и
+                    подтверждает нарушения местами использования.
                 invariants: {}
               document_state: documented
             - module_id: archiview-git-changes
@@ -412,11 +416,11 @@ results:
           potential_influence: []
       baseline: null
       baseline_identity: null
-      current_digest: sha256:1e38e3e870a149f2f96e8bb2541d8027b5b80f01153313dbed5229d7872631a6
-      change_digest: sha256:9ca620bd2a20aae8d742534789a943d3bb8da3101436dcc9fcec45dd84a03367
+      current_digest: sha256:b65f616442d08894f1f3f14e23b4b173eb5c440e91cce82d0c2882aafd17aed4
+      change_digest: sha256:164fe1af929904848ea314149de7893e0526d48784db380a74e51e352125bfdc
     report:
       schema_version: 1
-      id: review-b0b1689b-0be2-4f32-a70a-92aff743e90a
+      id: review-dcffea44-6ef7-4d0b-a0e7-f146865409c3
       module:
         id: archiview-analyse
         baseline_path: null
@@ -424,49 +428,71 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-          digest: sha256:d1bb931dce85ee737623d6dffeec666e2615aa97b8a22f12b0bd9d6345c45efe
+          id: working-024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+          digest: sha256:0a74b3c5a765307845ab22a58405fdf3147eae968c7ce727b3d255218acce062
       analysis:
-        created_at: 2026-11-27T06:38:55.264Z
+        created_at: 2026-12-16T07:21:19.406Z
         analyzer:
           name: archiview-composition
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:113f67276d39acaa577cd3327081c48e35438a0d6ef573e5fe01d79a821eafe7
+        input_digest: sha256:afc8d818cf3f8b8327d09102f3233f65c7b947f65865693686fd40ee7999d850
         scope: module
         coverage:
           status: complete
           limitations: []
         model:
-          provider: OpenAI
-          id: GPT-6 Codex
-        prompt_digest: sha256:1bb3c0e57de1f4223107b8b992192ae752bc2236b051a5b3c95aeb06dfe3665c
+          provider: DeepSeek
+          id: deepseek-flash
+        prompt_digest: sha256:9f700e19250d441197f3e1b1ab4926b5745c662436eb2ccb114ab976837d99cd
       observed:
         baseline: null
         current:
-          summary: Семь непосредственных детей покрывают проверку композиции и реализации,
-            анализ изменений и связей, чтение файлов проекта, хранение
-            результатов и поиск репозиториев. Контракты проводят границы по
-            предмету проверки и привязывают результаты к выбранному состоянию.
+          summary: "У группы нет собственных исходных файлов: её единственный собственный
+            файл — контракт. Семь непосредственных детей покрывают назначение
+            группы: композиция и реализация задают виды анализа, связи
+            поставляют прямые связи и места использования, git-changes — отчёт
+            об изменениях, module-review — входы и сохранённые результаты
+            проверок, project-location и project-sources — поиск репозиториев и
+            чтение файлов, карты и контрактов."
           responsibilities:
-            - text: Предоставлять анализ собственных исходников, состава модулей, файловых
-                изменений и прямых связей проекта.
+            - text: Проверять согласованность контрактов выбранного модуля и его
+                непосредственных детей и выявлять нарушения объявленных границ
+                компоновки по прямым связям с подтверждением местами
+                использования.
               evidence:
                 - snapshot: current
-                  fact_id: sha256:8008318d127c5330fcd587f4464a210bb81f534be0b8e23c0fdf0104d2666f2c
-                - snapshot: current
-                  fact_id: sha256:2985479771ec868b03767d0240873cf05458e52a6e90c18017d67bf6e9aa1c7c
-                - snapshot: current
-                  fact_id: sha256:a1b17071d8ca09a34f4183db0a780b591ace528bee0577975f55fb7c86544561
+                  fact_id: sha256:a904d90eeb9c2f2f954f688ca1a7a901ff903941ebd1d3534c6ba5bf019686d2
                 - snapshot: current
                   fact_id: sha256:52be03793edf6a9038d13670d676faba2f7d5e8db5104be1a6d6c6dbdfe6a699
-            - text: Обеспечивать чтение файлов и контрактов проекта и доступ к сохранённым
-                результатам выбранного состояния.
+            - text: Проверять соответствие собственной реализации контракту модуля и выявлять
+                участие модуля в циклических зависимостях.
               evidence:
                 - snapshot: current
-                  fact_id: sha256:53a3fe6a5d7dc753d005facc1b974afbc43831caf9e16408e7db0cdd2ec35192
+                  fact_id: sha256:2985479771ec868b03767d0240873cf05458e52a6e90c18017d67bf6e9aa1c7c
+            - text: Определять прямые связи модулей выбранного снимка и сохранять места их
+                использования.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:52be03793edf6a9038d13670d676faba2f7d5e8db5104be1a6d6c6dbdfe6a699
+            - text: Готовить входные данные проверки, сохранять проверенные отчёты и
+                показывать их актуальность относительно выбранных снимков.
+              evidence:
                 - snapshot: current
                   fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+            - text: Формировать, сохранять и читать отчёт о добавленных, изменённых и
+                удалённых файлах между двумя состояниями репозитория.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:a1b17071d8ca09a34f4183db0a780b591ace528bee0577975f55fb7c86544561
+            - text: Находить Git-репозитории и определять наличие карты модулей; читать файлы,
+                карту и контракты, составлять инвентаризацию и определять
+                цепочку контрактов для выбранного пути.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:e26bf2bb74e9b91b109cbe28f59c23c0c823ef51714a393e372ec3ded96ea557
+                - snapshot: current
+                  fact_id: sha256:53a3fe6a5d7dc753d005facc1b974afbc43831caf9e16408e7db0cdd2ec35192
       checks:
         - id: check-1
           contract:
@@ -476,30 +502,31 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: Согласованность контрактов и соответствие собственной реализации
-            распределены между отдельными видами анализа. Git changes
-            сопоставляет состояния репозитория, Module relations фиксирует
-            прямые связи с местами использования. Project sources обеспечивает
-            обещанный родителем доступ к файлам и контрактам, Module review
-            готовит проверку и возвращает результаты относительно снимка.
-            Project location находит репозитории, в которых возможна работа.
+          explanation: "Назначение группы — объединять виды анализа проекта с доступом к
+            его файлам и сохранённым результатам. Контракты семи
+            непосредственных детей покрывают его без пересечений: композиция и
+            реализация задают проверки, module-relations поставляет прямые связи
+            и места использования, git-changes формирует и хранит отчёт об
+            изменениях, module-review готовит входы и хранит результаты
+            проверок, project-location и project-sources обеспечивают поиск
+            репозиториев и чтение файлов, карты и контрактов."
           evidence:
             - snapshot: current
               fact_id: sha256:de2922fcc9cfda91f449cc61375e6ff14ffd88d1578806bf4cd8c9b6f6e61279
             - snapshot: current
-              fact_id: sha256:8008318d127c5330fcd587f4464a210bb81f534be0b8e23c0fdf0104d2666f2c
-            - snapshot: current
-              fact_id: sha256:2985479771ec868b03767d0240873cf05458e52a6e90c18017d67bf6e9aa1c7c
+              fact_id: sha256:a904d90eeb9c2f2f954f688ca1a7a901ff903941ebd1d3534c6ba5bf019686d2
             - snapshot: current
               fact_id: sha256:a1b17071d8ca09a34f4183db0a780b591ace528bee0577975f55fb7c86544561
             - snapshot: current
-              fact_id: sha256:52be03793edf6a9038d13670d676faba2f7d5e8db5104be1a6d6c6dbdfe6a699
+              fact_id: sha256:2985479771ec868b03767d0240873cf05458e52a6e90c18017d67bf6e9aa1c7c
             - snapshot: current
-              fact_id: sha256:53a3fe6a5d7dc753d005facc1b974afbc43831caf9e16408e7db0cdd2ec35192
+              fact_id: sha256:52be03793edf6a9038d13670d676faba2f7d5e8db5104be1a6d6c6dbdfe6a699
             - snapshot: current
               fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
             - snapshot: current
               fact_id: sha256:e26bf2bb74e9b91b109cbe28f59c23c0c823ef51714a393e372ec3ded96ea557
+            - snapshot: current
+              fact_id: sha256:53a3fe6a5d7dc753d005facc1b974afbc43831caf9e16408e7db0cdd2ec35192
         - id: check-2
           contract:
             snapshot: current
@@ -508,33 +535,36 @@ results:
             id: I1
           subject: current
           verdict: consistent
-          explanation: Каждый названный вид имеет свой модуль. Composition проверяет
-            выбранный контракт и непосредственных детей. Implementation
-            оценивает собственный код и подтверждает цикл по прямым связям.
-            Построение самих прямых связей принадлежит Module relations. Git
-            changes составляет отдельный файловый отчёт. Общая подготовка и
-            хранение в Module review сохраняют различие видов анализа.
+          explanation: "Каждый вид анализа закреплён за отдельным модулем: композиция — в
+            archiview-composition (согласованность контрактов и нарушения границ
+            компоновки), реализация — в archiview-implementation (соответствие
+            кода и циклы), прямые связи — в archiview-module-relations.
+            Остальные дети отвечают за изменения, жизненный цикл проверок и
+            доступ к проектным данным и не заявляют аналитических проверок.
+            Проверка границ компоновки не создаёт второго владельца:
+            module-relations только поставляет прямые связи и места
+            использования, а реализация использует их для подтверждения циклов."
           evidence:
             - snapshot: current
               fact_id: sha256:de2922fcc9cfda91f449cc61375e6ff14ffd88d1578806bf4cd8c9b6f6e61279
             - snapshot: current
-              fact_id: sha256:8008318d127c5330fcd587f4464a210bb81f534be0b8e23c0fdf0104d2666f2c
+              fact_id: sha256:a904d90eeb9c2f2f954f688ca1a7a901ff903941ebd1d3534c6ba5bf019686d2
             - snapshot: current
               fact_id: sha256:2985479771ec868b03767d0240873cf05458e52a6e90c18017d67bf6e9aa1c7c
             - snapshot: current
               fact_id: sha256:52be03793edf6a9038d13670d676faba2f7d5e8db5104be1a6d6c6dbdfe6a699
-            - snapshot: current
-              fact_id: sha256:a1b17071d8ca09a34f4183db0a780b591ace528bee0577975f55fb7c86544561
             - snapshot: current
               fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
       findings: []
       assessment:
         current:
           verdict: consistent
-          summary: Семь непосредственных детей покрывают проверку композиции и реализации,
-            анализ изменений и связей, чтение файлов проекта, хранение
-            результатов и поиск репозиториев. Контракты проводят границы по
-            предмету проверки и привязывают результаты к выбранному состоянию.
+          summary: "Контракты семи непосредственных детей согласованы с назначением группы
+            и покрывают его: каждый вид анализа имеет отдельный модуль, доступ к
+            файлам и сохранённым результатам обеспечен, а проверка нарушений
+            границ компоновки у archiview-composition не конфликтует с
+            контрактом archiview-module-relations, поставляющим прямые связи и
+            места использования. Расхождений и пробелов не выявлено."
         change:
           verdict: not_applicable
           summary: Первый анализ без базового снимка.
@@ -542,61 +572,80 @@ results:
         archiview.composition:
           - moduleId: archiview-composition
             role: executor
-            task: Определять область и правила оценки композиции.
-            assessment: Проверка ограничена контрактом выбранного модуля и его
-              непосредственными детьми. Это оставляет собственный код соседней
-              проверке реализации.
+            task: Определять область и правила проверки согласованности контрактов в
+              композиции модуля и выявлять нарушения объявленных границ
+              компоновки по прямым связям.
+            assessment: Отдельный вид анализа. B1 ограничивает проверку согласованности
+              контрактов выбранным модулем и его непосредственными детьми, B2
+              требует использовать прямые связи выбранного снимка и подтверждать
+              нарушения местами использования. Опирается на прямые связи и места
+              использования, объявленные у archiview-module-relations;
+              пересечения обязанностей с другими детьми нет.
           - moduleId: archiview-git-changes
             role: executor
-            task: Составлять, сохранять и читать отчёт о файловых изменениях.
-            assessment: Сравнение использует коммиты, индекс и рабочее дерево одного
-              Git-репозитория. Оно дополняет проверки контрактов сведениями о
-              конкретных изменениях файлов.
+            task: Формировать, сохранять и читать отчёт о добавленных, изменённых и
+              удалённых файлах между двумя состояниями репозитория.
+            assessment: Обеспечивает доступ к изменениям файлов и сохранённым отчётам
+              сравнения. B1 учитывает новые неотслеживаемые и неигнорируемые
+              файлы при сравнении с рабочим деревом, I1 ограничивает источники
+              коммитами, индексом и рабочим деревом одного Git-репозитория.
+              Архитектурных проверок не выполняет, поэтому с композицией и
+              реализацией не пересекается.
           - moduleId: archiview-implementation
             role: executor
-            task: Определять правила проверки собственного кода и выявлять циклы через
-              модуль.
-            assessment: Для доказательства цикла требуется замкнутая цепочка прямых связей с
-              местом использования на каждом переходе. Формат доказательства
-              согласуется с обещанием Module relations сохранять прямые связи и
-              их места.
+            task: Определять область и правила проверки соответствия собственной реализации
+              контракту модуля и выявлять участие модуля в циклических
+              зависимостях.
+            assessment: "Отдельный вид анализа. B1 требует подтверждать цикл замкнутой
+              цепочкой прямых связей выбранного снимка с местом использования
+              для каждого перехода, что согласуется с данными
+              archiview-module-relations. Не пересекается с композицией:
+              композиция проверяет согласованность контрактов и границы
+              компоновки, реализация — собственный код и циклы."
           - moduleId: archiview-module-relations
             role: executor
-            task: Определять прямые связи по ссылкам на символы и сохранять доказательства.
-            assessment: Контракт ограничивает анализ собственными файлами разных модулей в
-              одном репозитории, привязывает граф к снимку и указывает поддержку
-              TypeScript и JavaScript. Эти сведения позволяют проверять циклы в
-              заявленной области.
+            task: Определять прямые связи модулей выбранного снимка по ссылкам на символы и
+              сохранять места их использования.
+            assessment: Поставляет прямые связи и места использования — вход для проверки
+              границ компоновки (B2 архива композиции) и подтверждения циклов
+              (B1 реализации). B1–B3 и I1 задают охват связей и привязку к
+              содержимому снимка. Собственных проверок границ или циклов
+              контракт не заявляет, поэтому обязанности не дублируются.
           - moduleId: archiview-module-review
             role: executor
-            task: Подготавливать входы и предоставлять проверенные результаты относительно
-              выбранного снимка.
-            assessment: Манифест фиксирует область проверки, а у модуля и вида анализа один
-              текущий результат. Публикации доступны в состоянии проекта,
-              исторические версии хранятся в Git. Так выполняется часть обещания
-              родителя о сохранённых результатах.
+            task: Готовить входные данные проверки модуля, сохранять проверенные отчёты и
+              показывать актуальность результатов относительно выбранных
+              снимков.
+            assessment: Отвечает за сохранённые результаты проверок и их жизненный цикл.
+              B1–B3 и I1–I2 фиксируют привязку проверки к модулю и манифесту,
+              сохранение исходной записи при повторном импорте и хранение
+              истории в Git. Собственных проверок композиции или реализации не
+              заявляет.
           - moduleId: archiview-project-location
-            role: utility
-            consumers: []
-            task: Находить в рабочей папке репозитории и определять наличие карты ArchiView.
-            assessment: Инвентаризация включает и репозитории без карты. Утилита даёт
-              сведения для выбора проекта и ограничена его обнаружением.
-              Контракты непосредственных детей не называют конкретного
-              потребителя результата поиска.
+            role: executor
+            task: Находить Git-репозитории в рабочей папке и определять наличие карты
+              модулей ArchiView в каждом из них.
+            assessment: Обеспечивает доступ к проектным данным на уровне обнаружения
+              репозиториев. B5 требует включать в результат каждый найденный
+              репозиторий, в том числе при отсутствии карты модулей.
+              Аналитических проверок не выполняет.
           - moduleId: archiview-project-sources
             role: executor
-            task: Читать файлы, карту и контракты репозитория, строить инвентаризацию и
-              находить цепочку контрактов.
-            assessment: Эта обязанность прямо выполняет обещание родителя предоставить
-              доступ к файлам проекта. Она ограничена инвентаризацией одного
-              репозитория и контекстом выбранного пути.
+            task: Читать принадлежащие репозиторию файлы, карту и контракты, составлять по
+              ним инвентаризацию модулей рабочей папки и определять цепочку
+              контрактов для выбранного пути.
+            assessment: "Обеспечивает доступ к файлам, карте и контрактам для остальных
+              детей. Собственных границ и инвариантов не заявляет; по назначению
+              поставляет входные данные для анализа и проверок и не подменяет
+              их. С project-location разделён по операции: поиск репозиториев и
+              чтение их содержимого."
     manifest:
       schema_version: 1
       comparison:
         baseline: null
         current:
-          id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-          digest: sha256:d1bb931dce85ee737623d6dffeec666e2615aa97b8a22f12b0bd9d6345c45efe
+          id: working-024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+          digest: sha256:0a74b3c5a765307845ab22a58405fdf3147eae968c7ce727b3d255218acce062
       module:
         id: archiview-analyse
         baseline_path: null
@@ -641,20 +690,20 @@ results:
       context: {}
       analysis_type: composition
       source_snapshot:
-        id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-        digest: sha256:70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-      source_head: 6fe16e3a4f9d9da78e2f8154cd44160b38fa0f87
-      source_captured_at: 2026-11-27T06:38:55.248Z
+        id: working-024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+        digest: sha256:024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+      source_head: d76361933610679aa64c83b8c738461c13e094b3
+      source_captured_at: 2026-12-16T07:12:25.118Z
       review_scope: self
       model:
-        provider: OpenAI
-        id: GPT-6 Codex
-      prompt_digest: sha256:1bb3c0e57de1f4223107b8b992192ae752bc2236b051a5b3c95aeb06dfe3665c
+        provider: DeepSeek
+        id: deepseek-flash
+      prompt_digest: sha256:9f700e19250d441197f3e1b1ab4926b5745c662436eb2ccb114ab976837d99cd
     baseline: null
     current:
       schema_version: 2
-      id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-      digest: sha256:d1bb931dce85ee737623d6dffeec666e2615aa97b8a22f12b0bd9d6345c45efe
+      id: working-024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+      digest: sha256:0a74b3c5a765307845ab22a58405fdf3147eae968c7ce727b3d255218acce062
       kind: working
       complete: true
       modules:
@@ -713,10 +762,12 @@ results:
               kind: module
 
               purpose: Определять область и правила проверки согласованности
-              контрактов в композиции модуля.
+              контрактов в композиции модуля и выявлять нарушения объявленных
+              границ компоновки по прямым связям.
 
               boundaries:
-                B1: Композиция охватывает выбранный модуль и его непосредственных детей.
+                B1: Проверка согласованности контрактов охватывает выбранный модуль и его непосредственных детей.
+                B2: Проверка границ компоновки использует прямые связи выбранного снимка и подтверждает нарушения местами использования.
               invariants: {}
             format: yaml
             contract:
@@ -725,17 +776,21 @@ results:
               title: Композиция
               kind: module
               purpose: Определять область и правила проверки согласованности контрактов в
-                композиции модуля.
+                композиции модуля и выявлять нарушения объявленных границ
+                компоновки по прямым связям.
               boundaries:
-                B1: Композиция охватывает выбранный модуль и его непосредственных детей.
+                B1: Проверка согласованности контрактов охватывает выбранный модуль и его
+                  непосредственных детей.
+                B2: Проверка границ компоновки использует прямые связи выбранного снимка и
+                  подтверждает нарушения местами использования.
               invariants: {}
           documentPath: .archiview/modules/archiview-composition.yaml
           files:
             - path: .archiview/modules/archiview-composition.yaml
-              hash: a67aaaab875f5b12f9c4dbeec10eaf040b66ea00
+              hash: fac4804ddb60b67af763498e2a5165091b0fc40e
               mode: "100644"
           sourceFiles: 0
-          fingerprint: sha256:5d54a823ecc9f6de33631d28abe0c10e75926004fe45b888a6c7be3d6d548078
+          fingerprint: sha256:aa13ebdddeee798958d44825a97ba91b3205fcd7e6cc1e2286faec549c46edfa
         - directory: analyse/git-changes
           document:
             state: documented
@@ -1035,7 +1090,7 @@ results:
         - kind: file
           path: .archiview/modules/archiview-composition.yaml
           start_line: 1
-          end_line: 9
+          end_line: 10
           text: >
             schema_version: 1
 
@@ -1046,12 +1101,14 @@ results:
             kind: module
 
             purpose: Определять область и правила проверки согласованности
-            контрактов в композиции модуля.
+            контрактов в композиции модуля и выявлять нарушения объявленных
+            границ компоновки по прямым связям.
 
             boundaries:
-              B1: Композиция охватывает выбранный модуль и его непосредственных детей.
+              B1: Проверка согласованности контрактов охватывает выбранный модуль и его непосредственных детей.
+              B2: Проверка границ компоновки использует прямые связи выбранного снимка и подтверждает нарушения местами использования.
             invariants: {}
-          id: sha256:8008318d127c5330fcd587f4464a210bb81f534be0b8e23c0fdf0104d2666f2c
+          id: sha256:a904d90eeb9c2f2f954f688ca1a7a901ff903941ebd1d3534c6ba5bf019686d2
         - kind: file
           path: .archiview/modules/archiview-git-changes.yaml
           start_line: 1
@@ -1199,11 +1256,11 @@ results:
       observations:
         archiview-analyse:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 388
-          composition: 12
+          revision: 390
+          composition: 14
           implementation: 1
-      scope_digest: sha256:0659ebdcd342c051cbe3e04464710e8b2e010418c9669609a49b9b2da90fb45c
-    input_digest: sha256:a2194abdac158c95e85ef0c8f77b503f8764b916a80d1c3da2648483f1856ac0
-    result_digest: sha256:ff6afd54e7af940cc0b4b7c7648f1542721f0e3afe2b9aedba4997491dc1a0ba
-    content_digest: sha256:c59375bff610626c0891b5120ed99b9acf9819077b724d62e38a309672643fa9
-    registration_order: 1090
+      scope_digest: sha256:7716626b821f8ae78247fd524a2f110b355604f11dc34f90bf37128422be5098
+    input_digest: sha256:6f71e934292fbb87e33d1734c1248f2156cc80178785704962a2613d979ac939
+    result_digest: sha256:425b3769b011a11243fb8dd3afd52187a6b510069c071f624142e2133232b01c
+    content_digest: sha256:72559b169a608c523ed4159976809f4ef9e5d0afdd10cf5d5f884ad5c144e287
+    registration_order: 1127

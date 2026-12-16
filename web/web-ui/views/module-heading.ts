@@ -1,4 +1,4 @@
-import type { ModuleSummary } from "../view-model/types.js";
+import type { ModuleDetail, ModuleSummary } from "../view-model/types.js";
 import { byId, el, findingBug, findingMarker } from "./dom.js";
 import { badge } from "./change-status.js";
 import { moduleAnalysisStatus } from "./review-status.js";
@@ -8,9 +8,15 @@ export function bindCardNavigation(actions: { createPrototype(): void; copyPath(
   const tabs = document.querySelectorAll<HTMLElement>("[data-tab]");
   byId("new-prototype").addEventListener("click", actions.createPrototype);
   byId("copy-path").addEventListener("click", actions.copyPath);
-  for (const button of tabs) button.addEventListener("click", () => actions.selectTab(button.dataset.tab ?? "document"));
-  return (selected: string) => {
-    for (const button of tabs) button.setAttribute("aria-selected", String(button.dataset.tab === selected));
+  for (const button of tabs) button.addEventListener("click", () => {
+    if (!button.hidden) actions.selectTab(button.dataset.tab ?? "document");
+  });
+  return (selected: string, permits: (tab: string) => boolean = () => true) => {
+    for (const button of tabs) {
+      const tab = button.dataset.tab ?? "document";
+      button.hidden = !permits(tab);
+      button.setAttribute("aria-selected", String(tab === selected));
+    }
     byId("document-panel").setAttribute("aria-labelledby", "tab-" + selected);
   };
 }
@@ -64,9 +70,10 @@ export function renderHeading(module: ModuleSummary, modules: ModuleSummary[], s
   document.title = module.name + " — ArchiView";
 }
 
-export function renderFindingCount(module: Pick<ModuleSummary, "analyses" | "dependencyCycleCount">, cycleCount = module.dependencyCycleCount ?? 0) {
+export function renderFindingCount(module: Pick<ModuleDetail, "analyses" | "dependencyCycleCount" | "compositionIssues">,
+  cycleCount = module.dependencyCycleCount ?? 0) {
   for (const [type, label] of [["composition", "Композиция"], ["implementation", "Реализация"]] as const) {
-    const count = module.analyses?.[type]?.openFindings ?? 0;
+    const count = (module.analyses?.[type]?.openFindings ?? 0) + (type === "composition" ? module.compositionIssues?.length ?? 0 : 0);
     const tab = byId(type === "composition" ? "tab-composition" : "tab-implementation");
     tab.textContent = count ? label + " · " + count : label;
     if (count) tab.prepend(findingBug());

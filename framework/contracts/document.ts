@@ -4,6 +4,7 @@ import { fail, string, object, enumeration, shape, strings, references, extensio
 import type { Validator } from "../serialization/schema.js";
 
 import type { Contract, ContractDocument, StoredContract } from "./types.js";
+import { COMPOSITION_KIND_EXTENSION, compositionKinds } from "./types.js";
 import { parseYaml } from "../serialization/yaml.js";
 
 const clauses = (min: number): Validator => (v, at) => {
@@ -14,7 +15,14 @@ const clauses = (min: number): Validator => (v, at) => {
 
 const common = { schema_version: enumeration(1), id: string, title: string, kind: enumeration("module", "group"),
   boundaries: clauses(0), invariants: clauses(0) };
-const optional = { rationale: string, owners: strings, tags: strings, references, extensions };
+const compositionKind = enumeration(...compositionKinds);
+const contractExtensions: Validator = (value, at) => {
+  extensions(value, at);
+  const fields = value as Record<string, unknown>;
+  if (Object.hasOwn(fields, COMPOSITION_KIND_EXTENSION))
+    compositionKind(fields[COMPOSITION_KIND_EXTENSION], at + "." + COMPOSITION_KIND_EXTENSION);
+};
+const optional = { rationale: string, owners: strings, tags: strings, references, extensions: contractExtensions };
 const currentSchema = shape({ ...common, purpose: string }, optional);
 const legacySchema = shape({ ...common, responsibilities: clauses(1) }, { ...optional, purpose: string });
 

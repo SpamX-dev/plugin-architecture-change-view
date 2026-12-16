@@ -1,4 +1,4 @@
-import { clauseEntries, type StoredContract } from "../../../framework/contracts/types.js";
+import { clauseEntries, declaredComposition, type StoredContract } from "../../../framework/contracts/types.js";
 import type { Section, Contract, ClauseReference, ReviewBundle, ContractDocument, ContractRenderOptions } from "../view-model/types.js";
 import { el, icon } from "./dom.js";
 import { ROLE_EXTENSION } from "../../../framework/contracts/roles.js";
@@ -102,6 +102,9 @@ export function renderContractHeading(panel: HTMLElement, document: ContractDocu
   title.onclick = null;
   header.append(el("span", "contract-kind", contract.kind === "group" ? "ГРУППА МОДУЛЕЙ" : "КОНТРАКТ МОДУЛЯ"),
     el("code", "contract-id", contract.id));
+  const composition = declaredComposition(contract);
+  if (composition) header.append(el("span", "contract-kind contract-composition",
+    composition === "aggregator" ? "АГРЕГАТОР" : "КОМПОЗИТОР"));
   if (!options.titleElement) header.append(title);
   panel.append(header);
   decorateContractChange(options.groupElement ?? header,

@@ -1,4 +1,12 @@
 export type Section = "purpose" | "boundaries" | "invariants";
+export const COMPOSITION_KIND_EXTENSION = "archiview.composition";
+export const compositionKinds = ["aggregator", "compositor"] as const;
+export type CompositionKind = (typeof compositionKinds)[number];
+
+export function declaredComposition(contract?: Pick<Contract, "extensions"> | null): CompositionKind | undefined {
+  const value = contract?.extensions?.[COMPOSITION_KIND_EXTENSION];
+  if (value === "aggregator" || value === "compositor") return value;
+}
 
 export const PROTOTYPE_EXTENSION = "archiview.prototype";
 export function isPrototype(contract?: StoredContract | null) {

@@ -140,6 +140,59 @@ test("project settings persist both switches and retain the project's harness ch
   assert.deepEqual(JSON.parse(await readFile(path.join(root, ".codex", "hooks.json"), "utf8")).hooks, {});
 });
 
+test("composition controls available tabs and shows aggregator violations", browserOptions, async t => {
+  const defer = await fixtureCleanup(t);
+  const root = await browserProject(defer);
+  await writeModuleTree(root, { "browser-project": ".", "browser-feature": "src", "browser-part": "src/part" });
+  const moduleDirectory = path.join(root, ".archiview/modules");
+  const contract = async (id: string, composition: "aggregator" | "compositor") => {
+    const file = path.join(moduleDirectory, id + ".yaml");
+    const current = parse(await readFile(file, "utf8"));
+    await writeFile(file, stringify({ ...current, extensions: {...current.extensions, "archiview.composition": composition} }));
+  };
+  await contract("browser-project", "compositor");
+  await contract("browser-feature", "aggregator");
+  await writeFile(path.join(root, "main.ts"), 'import { feature } from "./src/feature.js";\nexport const result = feature;\n');
+  await mkdir(path.join(root, "src/part"));
+  await writeFile(path.join(root, "src/part/index.ts"), "export const part = 1;\n");
+  await writeFile(path.join(moduleDirectory, "browser-part.yaml"), stringify({
+    schema_version: 1, id: "browser-part", title: "Деталь", kind: "module",
+    purpose: "Предоставлять деталь", boundaries: {}, invariants: {},
+  }));
+  const app = await createArchiView({root});
+  const view = await app.getComparison();
+  await app.buildRelations({view:view.id, path:"."});
+  const page = await (await browserContext(defer)).newPage();
+  await page.goto(await listen(defer, app.server));
+  const composition = page.locator("#tab-composition");
+  const implementation = page.locator("#tab-implementation");
+  const relations = page.locator("#tab-relations");
+  const selected = page.getByRole("tab", {selected:true});
+  await page.getByText("КОМПОЗИТОР", {exact:true}).waitFor();
+  assert.equal(await composition.isVisible(), true);
+  assert.equal(await relations.isVisible(), true);
+  await implementation.click();
+
+  await page.locator('.tree-row[data-directory="src"]').click();
+  await page.getByText("АГРЕГАТОР", {exact:true}).waitFor();
+  assert.equal(await implementation.isVisible(), false);
+  assert.equal(await relations.isVisible(), false);
+  assert.equal(await selected.getAttribute("id"), "tab-document");
+  await composition.click();
+  const issue = page.locator("[data-composition-issue]");
+  await issue.getByText("src/feature.ts", {exact:true}).waitFor();
+  assert.equal(await issue.getByText("src/part/index.ts", {exact:true}).count(), 0);
+  await issue.getByText(/^main\.ts:\d+:\d+$/).waitFor();
+  assert.match(await composition.innerText(), /Композиция · 2/);
+
+  await page.locator('.tree-row[data-directory="src/part"]').click();
+  await page.locator(".contract-paper").waitFor();
+  assert.equal(await composition.isVisible(), false);
+  assert.equal(await implementation.isVisible(), true);
+  assert.equal(await relations.isVisible(), true);
+  assert.equal(await selected.getAttribute("id"), "tab-document");
+});
+
 test("module relations build the project, reveal source lines and navigate to the consumer", browserOptions, async t => {
   const defer = await fixtureCleanup(t);
   const root = await browserProject(defer);
@@ -252,6 +305,8 @@ test("implementation and tree flag indexed cycles and clear them when the workin
   await tabBug.waitFor();
   await featureBug.waitFor();
   await tabFinding.waitFor();
+  assert.equal(await page.locator("#tab-composition").isVisible(), false);
+  await project.click();
   await page.getByRole("tab", {name:"Композиция",exact:true}).click();
   assert.equal(await page.getByRole("heading", {name:"Циклические зависимости"}).count(), 0);
 });
@@ -630,7 +685,7 @@ test("a native watch updates the selected files and review status after atomic s
   const app = await createArchiView({ root });
   const origin = await listen(defer, app.server);
   const initial = await app.getComparison();
-  for (const key of [".", "src"]) for (const analysisType of ["composition", "implementation"] as const) {
+  for (const {key, analysisApplicable} of initial.modules) for (const analysisType of analysisApplicable ?? []) {
     const request = await app.prepareAnalysis({ view: initial.id, path: key, analysisType });
     const folder = path.join(root, ".archiview/snapshots/analysis", request.id);
     const input: ReviewInput = parse(await readFile(path.join(folder, "input.yaml"), "utf8"));
@@ -867,8 +922,9 @@ test("files and the selected analysis remain browsable while tree statuses load,
     await route.fulfill({response, json:{...statuses, diagnostics:["Предупреждение из отчёта анализа"]}});
   }, {times:1});
   await page.locator("#updated").getByRole("button",{name:"Повторить"}).click();
-  await page.locator('.tree-row[data-key="src"] .review-marker').waitFor();
   await page.locator("#warning").filter({hasText:"Предупреждение из отчёта анализа"}).waitFor();
+  await page.locator('.tree-row[data-key="."] .review-marker').waitFor();
+  assert.equal(await page.locator('.tree-row[data-key="src"] .review-marker').count(), 0);
   assert.equal(await report.isVisible(), true);
 });
 
@@ -1405,11 +1461,11 @@ test("legacy typed composition reports render while untyped reports stay out of 
   const before = (await app.reports.readReviews())[0];
   const page = await (await browserContext(defer)).newPage();
   await page.goto(origin + "/#src");
-  for (const tab of ["composition", "implementation"]) {
-    await page.locator("#tab-" + tab).click();
-    await page.locator("#document-panel #analyze-module").waitFor();
-    assert.equal(await page.locator(".review-body, .review-picker").count(), 0);
-  }
+  await page.locator(".contract-paper").waitFor();
+  assert.equal(await page.locator("#tab-composition").isVisible(), false);
+  await page.locator("#tab-implementation").click();
+  await page.locator("#document-panel #analyze-module").waitFor();
+  assert.equal(await page.locator(".review-body, .review-picker").count(), 0);
 
   const legacy = createReviewInput(digest(app.store.snapshotRoot), null, await captureWorkingTree(root),
     "browser-project", {analysisType:"composition"});

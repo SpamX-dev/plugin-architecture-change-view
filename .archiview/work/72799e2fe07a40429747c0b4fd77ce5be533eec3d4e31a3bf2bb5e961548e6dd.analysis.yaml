@@ -331,7 +331,7 @@ results:
     kind: review
     module_id: archiview-reviews
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-939f3c05-b6fa-4e2c-ba9a-6623ba9142b0
+    review_id: review-23e8fc70-0d7d-4d28-9c78-d215f07f9123
     check_hash: 938c3931d3b1c884aafc2e9159a7cb6211d693c9828bc6b8e32b197f4d73e248
     check_manifest:
       domain: archiview/module-check/v1
@@ -390,7 +390,7 @@ results:
       change_digest: sha256:8c601c367a2c4ca1282f9f788fdd2ce8f265a13c98b733ff7a2b21f689e76558
     report:
       schema_version: 1
-      id: review-939f3c05-b6fa-4e2c-ba9a-6623ba9142b0
+      id: review-23e8fc70-0d7d-4d28-9c78-d215f07f9123
       module:
         id: archiview-reviews
         baseline_path: null
@@ -398,43 +398,40 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-          digest: sha256:cb4942cd69f3ca9c857a36f17f63dc710829c1649bb16c2843cad5a061fea914
+          id: working-1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+          digest: sha256:14b395e6f8c17d34e98e4e93666e2e7461b0593c8e799080e6bb3ef6a8f74613
       analysis:
-        created_at: 2026-11-26T20:46:04.562Z
+        created_at: 2026-11-27T09:38:39.107Z
         analyzer:
           name: archiview-implementation
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:83b9b6d19f753ea90c7b08bcdd2095716fb0ec8c6aeb4ff96b03e77dbe884f62
+        input_digest: sha256:be05a118357f4df2c3b3ccd8260d49737dc375db708854f09b5cdf6ce033c605
         scope: module
         coverage:
           status: complete
           limitations: []
         model:
-          provider: OpenAI
-          id: GPT-6 Codex
-        prompt_digest: sha256:b401a636fb60113364bede77a0007044fb53d6d2edf69af121d6b8787729eea2
+          provider: openai
+          id: gpt-6.2-sol
+        prompt_digest: sha256:713c6f387eb7a68c7d99013775516aba2ce936af7948a19290b408395a0a435d
       observed:
         baseline: null
         current:
-          summary: Модуль задаёт форму отчёта, манифеста и ссылок, проверяет обязательные
-            поля, привязку ссылок к сторонам сравнения и требования к
-            доказательствам.
+          summary: Модель отчёта описывает снимки, ссылки на пункты контрактов и
+            доказательства, а схема проверяет обязательные поля и допустимость
+            ссылок на стороны. Формат участников композиции сохраняет значения
+            executor и utility.
           responsibilities:
-            - text: Определять форму отчёта, манифеста и ссылок на пункты контрактов и факты.
+            - text: Определяет структуру отчёта, контекста и ссылок на зафиксированные
+                доказательства.
               evidence:
                 - snapshot: current
                   fact_id: sha256:e7f5941d2d95170264f79be7aa3cce38f4e9e30f0e96691632f43687a9dc6a33
                 - snapshot: current
                   fact_id: sha256:c6f0a57d28aafb04b50042380a411ff658f372224bed09806ef5652a1e68114b
-            - text: Проверять обязательные поля отчёта и наличие доказательств для
-                содержательных выводов.
-              evidence:
-                - snapshot: current
-                  fact_id: sha256:c6f0a57d28aafb04b50042380a411ff658f372224bed09806ef5652a1e68114b
-            - text: Сопоставлять прежнее имя вида анализа с текущим и читать оценки участников
-                по ключу сохранённого анализатора.
+            - text: Читает классификацию участников композиции в текущем и историческом
+                отчёте.
               evidence:
                 - snapshot: current
                   fact_id: sha256:e7f5941d2d95170264f79be7aa3cce38f4e9e30f0e96691632f43687a9dc6a33
@@ -447,11 +444,10 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: types.ts разделяет текущие виды анализа и сохранённый ключ grasp.
-            Вид сопоставляется с composition без изменения исходного манифеста,
-            а оценки участников читаются из расширения в соответствии с
-            анализатором сохранённого отчёта. schema.ts описывает связь проверок
-            и замечаний с контрактами и доказательствами явными ссылками.
+          explanation: ReviewReport и ReviewManifest задают структуру оценки, выбранный
+            снимок и ссылки. validateReview проверяет форму и согласованность
+            наблюдений, доказательств и оценки. compositionParticipants читает
+            современное и прежнее представления классификации участников.
           evidence:
             - snapshot: current
               fact_id: sha256:e7f5941d2d95170264f79be7aa3cce38f4e9e30f0e96691632f43687a9dc6a33
@@ -465,11 +461,9 @@ results:
             id: B3
           subject: current
           verdict: consistent
-          explanation: ReviewManifest хранит область контракта и перечень пунктов по
-            сторонам снимка. Каждый элемент чеклиста ссылается на идентификатор
-            модуля и пункт контракта. Модель сохраняет данные для проверки
-            границ собственной области, а чтение ключа композиции не меняет эти
-            ссылки.
+          explanation: Формат собственной проверки указывает область контракта в манифесте
+            и сохраняет владельца каждого пункта. Запись чеклиста связывает
+            оценку с одним пунктом контракта в выбранной стороне снимка.
           evidence:
             - snapshot: current
               fact_id: sha256:e7f5941d2d95170264f79be7aa3cce38f4e9e30f0e96691632f43687a9dc6a33
@@ -483,13 +477,11 @@ results:
             id: B4
           subject: current
           verdict: consistent
-          explanation: Модель замечания допускает ссылки с идентификатором другого модуля
-            и определяет отдельные секции boundaries и invariants. Схема
-            сохраняет возможность сослаться на ограничение предка по стороне
-            снимка.
+          explanation: Замечание содержит ссылки на пункты с идентификатором модуля и
+            разделом контракта. Схема допускает ссылки на boundaries и
+            invariants, включая пункты другого модуля из контекста, для
+            последующего разрешения ссылки в снимке.
           evidence:
-            - snapshot: current
-              fact_id: sha256:e7f5941d2d95170264f79be7aa3cce38f4e9e30f0e96691632f43687a9dc6a33
             - snapshot: current
               fact_id: sha256:c6f0a57d28aafb04b50042380a411ff658f372224bed09806ef5652a1e68114b
         - id: check-4
@@ -500,10 +492,10 @@ results:
             id: B5
           subject: current
           verdict: consistent
-          explanation: Ссылка на доказательство содержит сторону снимка и идентификатор
-            факта. Схема требует доказательства для подтверждённых проверок и
-            замечаний и отвергает ссылки на базовую сторону при отсутствии
-            базового снимка.
+          explanation: Доказательство представляет ссылку на факт выбранной стороны; в
+            schema.ts проверяется отсутствие ссылок на baseline при первом
+            анализе и наличие доказательства у положительных и отрицательных
+            выводов.
           evidence:
             - snapshot: current
               fact_id: sha256:e7f5941d2d95170264f79be7aa3cce38f4e9e30f0e96691632f43687a9dc6a33
@@ -513,9 +505,10 @@ results:
       assessment:
         current:
           verdict: consistent
-          summary: Модуль задаёт форму отчёта, манифеста и ссылок, проверяет обязательные
-            поля, привязку ссылок к сторонам сравнения и требования к
-            доказательствам.
+          summary: Модель отчёта описывает снимки, ссылки на пункты контрактов и
+            доказательства, а схема проверяет обязательные поля и допустимость
+            ссылок на стороны. Формат участников композиции сохраняет значения
+            executor и utility.
         change:
           verdict: not_applicable
           summary: Первый анализ без базового снимка.
@@ -524,8 +517,8 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-          digest: sha256:cb4942cd69f3ca9c857a36f17f63dc710829c1649bb16c2843cad5a061fea914
+          id: working-1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+          digest: sha256:14b395e6f8c17d34e98e4e93666e2e7461b0593c8e799080e6bb3ef6a8f74613
       module:
         id: archiview-reviews
         baseline_path: null
@@ -575,20 +568,20 @@ results:
       context: {}
       analysis_type: implementation
       source_snapshot:
-        id: working-06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-        digest: sha256:06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-      source_head: fa09c1d6642b1c0043196abd1a2c25584c9ebd23
-      source_captured_at: 2026-11-26T20:46:04.107Z
+        id: working-1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+        digest: sha256:1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+      source_head: d76361933610679aa64c83b8c738461c13e094b3
+      source_captured_at: 2026-11-27T09:38:38.994Z
       review_scope: self
       model:
-        provider: OpenAI
-        id: GPT-6 Codex
-      prompt_digest: sha256:b401a636fb60113364bede77a0007044fb53d6d2edf69af121d6b8787729eea2
+        provider: openai
+        id: gpt-6.2-sol
+      prompt_digest: sha256:713c6f387eb7a68c7d99013775516aba2ce936af7948a19290b408395a0a435d
     baseline: null
     current:
       schema_version: 2
-      id: working-06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-      digest: sha256:cb4942cd69f3ca9c857a36f17f63dc710829c1649bb16c2843cad5a061fea914
+      id: working-1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+      digest: sha256:14b395e6f8c17d34e98e4e93666e2e7461b0593c8e799080e6bb3ef6a8f74613
       kind: working
       complete: true
       modules:
@@ -988,11 +981,11 @@ results:
       observations:
         archiview-reviews:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 389
+          revision: 391
           composition: 1
-          implementation: 7
-      scope_digest: sha256:1acf4d92dce91d2fe5931d47c74c31143ac81071b44392c381954856cb8f7e0b
-    input_digest: sha256:dadd92ac0f52f323336e90e9e265ad9ac4d5e0298ef064b5eb7e29f05bfcc635
-    result_digest: sha256:2b16a6c3bd143bb0fdfcbcadbea6191909dc9082b3093e47c2f8ad2d4c6757f0
-    content_digest: sha256:14c5463087b52459281084538d75f571d04524b0fa3ba4ea9455905de06eb956
-    registration_order: 1064
+          implementation: 9
+      scope_digest: sha256:eae1cbfa9fb3b571a84ce6948063f6bfd39af217ea91d228d8679426f772ab58
+    input_digest: sha256:6dc822c68523c068c76e25dc1d832ba2d5cfdc95eadca6959a94896fb049285d
+    result_digest: sha256:bd8ff1d416f00a8b3c03966e93a73b42d6b84f356d5a9a8997095d7bede20b77
+    content_digest: sha256:02e65d0f9dce3fd614bf21449b5fd5434361c7af8f00e98fe0505bccadfed38c
+    registration_order: 1114

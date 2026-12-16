@@ -1,4 +1,4 @@
-import type { Contract } from "../../framework/contracts/types.js";
+import { declaredComposition, type Contract } from "../../framework/contracts/types.js";
 import { declaredRoles } from "../../framework/contracts/roles.js";
 import { canonical } from "../../framework/serialization/digest.js";
 
@@ -34,18 +34,25 @@ export function compareContracts(before: Partial<Contract> | null | undefined, a
   const headingKeys = ["title", "kind", "id"] as const;
   for (const key of [...headingKeys, "purpose", "rationale", "owners", "tags", "references", "extensions"] as const)
     if (before?.[key] !== undefined || after?.[key] !== undefined) add(key, before?.[key], after?.[key]);
+  const beforeComposition = declaredComposition(before), afterComposition = declaredComposition(after);
+  if (beforeComposition || afterComposition) add("composition", beforeComposition, afterComposition);
   for (const section of ["boundaries", "invariants"] as const) {
     const previous = new Map(Object.entries(before?.[section] ?? {}));
     const current = new Map(Object.entries(after?.[section] ?? {}));
     for (const id of new Set([...current.keys(), ...previous.keys()]))
       add(section + "." + id, previous.get(id), current.get(id));
   }
-  const headingValues = (contract: Partial<Contract> | null | undefined) => contract == null ? undefined :
-    Object.fromEntries(headingKeys.filter((key) => contract[key] !== undefined).map((key) => [key, contract[key]]));
+  const headingValues = (contract: Partial<Contract> | null | undefined, composition: ReturnType<typeof declaredComposition>) =>
+    contract == null ? undefined : {
+      ...Object.fromEntries(headingKeys.filter(key => contract[key] !== undefined).map(key => [key, contract[key]])),
+      ...(composition ? {composition} : {}),
+    };
   const rank = { unchanged: 0, added: 1, modified: 2, removed: 3 };
-  const heading: ContractFieldChange = { key: "heading", before: headingValues(before), after: headingValues(after), status: "unchanged" };
+  const heading: ContractFieldChange = { key: "heading", before: headingValues(before, beforeComposition),
+    after: headingValues(after, afterComposition), status: "unchanged" };
   for (const field of fields) {
-    if (headingKeys.some((key) => key === field.key) && rank[field.status] > rank[heading.status]) heading.status = field.status;
+    if ((headingKeys.some(key => key === field.key) || field.key === "composition") && rank[field.status] > rank[heading.status])
+      heading.status = field.status;
   }
   return { fields, heading, roles: compareRoles(before, after, compare) };
 }

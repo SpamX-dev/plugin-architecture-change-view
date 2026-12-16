@@ -272,8 +272,8 @@ results:
     kind: review
     module_id: archiview-bridges
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-717490e3-7d2c-450f-8000-567e76f66c88
-    check_hash: a3b6b53bda048683306fca92cae1b095006c1a7b065e272442e7db1bc88e522d
+    review_id: review-db756116-866b-44cf-b9a3-fa163f457259
+    check_hash: 49f589a8631682cb737965ba3886b0bcec3efff63565e132f1c5411aea93bfc4
     check_manifest:
       domain: archiview/module-check/v1
       project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
@@ -282,8 +282,8 @@ results:
       current:
         exists: true
         directory: bridges
-        self_digest: sha256:a78e9df6f57293ab2f0c09d66e0d372ba105cbd33de389b29d14b0755c5f181a
-        subtree_digest: sha256:2feb2aff3df654a3b27bbad6c85ade21f34c5798ff3617483dcb1141099cb974
+        self_digest: sha256:321d883659667612fa2840ebb9004b2939a53c8d11593100d6fff11ed60cec3e
+        subtree_digest: sha256:ab297cb9baf5998d12a17778c48959ebdd64f1f8b44b16163e439f1c7c9b42c2
       analyzer:
         name: archiview-structure
         version: 1.1.0
@@ -351,7 +351,7 @@ results:
       change_digest: sha256:49ec8686f4f17b86be3cbd85bffa78689dbe45c929f45b059cc431d86dd29555
     report:
       schema_version: 1
-      id: review-717490e3-7d2c-450f-8000-567e76f66c88
+      id: review-db756116-866b-44cf-b9a3-fa163f457259
       module:
         id: archiview-bridges
         baseline_path: null
@@ -359,28 +359,40 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-8ec03935d585edcffefeeacdbe5ffa7adc81bbb6546434a7469aa7435ba4d517
-          digest: sha256:c4cb45d576c22530754f2d8036f8e6bc610779ee80215fc90d56420974df4a27
+          id: working-ed5bcf8b8aa9e985139526ebd1d1118c2aa9f8b2785d1fa99499c8b1e3ff0dcc
+          digest: sha256:670eee494e0846e2219f94943e18fd9b11cd9a0eab2473b400d9b033f12f6b17
       analysis:
-        created_at: 2026-11-26T11:11:51.202Z
+        created_at: 2026-11-27T09:38:21.382Z
         analyzer:
-          name: archiview-grasp
+          name: archiview-composition
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:14052363cb0231636a1807fc50dd56108f27133012d00b204215e2f07d96d6db
+        input_digest: sha256:cdd644ed7ea9fa862056fa8bf21a0233242b2c0840e7e2fee9957dd02f629d10
         scope: module
         coverage:
           status: complete
           limitations: []
         model:
           provider: openai
-          id: gpt-6
-        prompt_digest: sha256:ce4e0a6e5830ccf0f73bea5481b0048f8d554cc947718b8e65ebcbb7f9213fbf
+          id: gpt-6.2-sol
+        prompt_digest: sha256:3dedf34152d838c874eb591daad36dbd12feb50ebda7cc63689f1ff56b7e5fd6
       observed:
         baseline: null
         current:
-          summary: Прямые исполнители — адаптеры Codex Desktop и DeepSeek Harness.
-          responsibilities: []
+          summary: Контракты обеих частей агрегатора подтверждают регистрацию работающего
+            экземпляра целевого хоста и доставку поручения в его чат. Codex
+            Desktop и DeepSeek Harness представлены непосредственными
+            участниками с раздельными областями применения.
+          responsibilities:
+            - text: Состав группы покрывает два заявленных способа регистрации хоста и
+                передачи задания.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:ccfe44961c39827714a03f3adde703126658451777facb3f97fcfa17b098605c
+                - snapshot: current
+                  fact_id: sha256:d66ecc5a8f800e75f8ee3575e18843b362d30205192c27726bbb092ca9a2991f
+                - snapshot: current
+                  fact_id: sha256:3abfbaaa95d9e54db3b8a955d599c2adc20074ef969203a3efc719f561a0e194
       checks:
         - id: check-1
           contract:
@@ -390,13 +402,12 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: Оба адаптера обязуются регистрировать свои экземпляры и доставлять
-            поручение в подходящем для соответствующего хоста новом чате.
-            Обязанности распределены по хосту и вместе покрывают назначение
-            группы.
+          explanation: Codex и dsh описывают регистрацию активного окружения и создание
+            или ведение чата для поручения в соответствующем хосте. dsh
+            дополнительно поддерживает проверку в текущем ходе.
           evidence:
             - snapshot: current
-              fact_id: sha256:652e3adc6f691d1aa4523c2ae7ac3fdebc7774595b78f764e8cf27384da67dc4
+              fact_id: sha256:ccfe44961c39827714a03f3adde703126658451777facb3f97fcfa17b098605c
             - snapshot: current
               fact_id: sha256:d66ecc5a8f800e75f8ee3575e18843b362d30205192c27726bbb092ca9a2991f
             - snapshot: current
@@ -409,13 +420,12 @@ results:
             id: I1
           subject: current
           verdict: consistent
-          explanation: Контракты перечисляют необходимое участие Codex Desktop и DeepSeek
-            Harness. Каждому исполнителю закреплены регистрация своего хоста и
-            доставка поручения. Дополнительный этап текущего DSH-хода не меняет
-            это обязательство.
+          explanation: Для обеих обязательных интеграций есть непосредственный участник с
+            контрактом регистрации и доставки. Обязанности разведены по целевым
+            хостам.
           evidence:
             - snapshot: current
-              fact_id: sha256:652e3adc6f691d1aa4523c2ae7ac3fdebc7774595b78f764e8cf27384da67dc4
+              fact_id: sha256:ccfe44961c39827714a03f3adde703126658451777facb3f97fcfa17b098605c
             - snapshot: current
               fact_id: sha256:d66ecc5a8f800e75f8ee3575e18843b362d30205192c27726bbb092ca9a2991f
             - snapshot: current
@@ -424,39 +434,38 @@ results:
       assessment:
         current:
           verdict: consistent
-          summary: Два дочерних контракта совместно покрывают регистрацию и доставку в
-            объявленных хостах. Дополнительное продолжение текущего хода DSH
-            совместимо с обещанием выполнить ручную доставку в новый чат.
+          summary: Контракты обеих частей агрегатора подтверждают регистрацию работающего
+            экземпляра целевого хоста и доставку поручения в его чат. Codex
+            Desktop и DeepSeek Harness представлены непосредственными
+            участниками с раздельными областями применения.
         change:
           verdict: not_applicable
-          summary: Текущий анализ выполнен без ссылки на базовое состояние.
+          summary: Первый анализ без базового снимка.
       extensions:
-        archiview.grasp:
+        archiview.composition:
           - moduleId: archiview-codex
             role: executor
-            task: Регистрировать экземпляр Codex Desktop и доставлять поручение в новый чат
-              подходящего проекта.
-            assessment: Покрывает часть общей обязанности для Codex, включая выбор проекта
-              рабочего дерева или папки.
+            task: Регистрировать Codex Desktop и открывать чат в выбранном проекте.
+            assessment: Контракт полностью покрывает вариант Codex и указывает, как
+              выбирается область нового чата.
           - moduleId: dsh-adapter
             role: executor
-            task: Регистрировать DeepSeek Harness и доставлять поручение новому чату DSH.
-            assessment: Покрывает часть общей обязанности для DSH. Продолжение проверки в
-              текущем ходе используется дополнительно к доставке нового
-              поручения.
+            task: Регистрировать DeepSeek Harness и доставлять поручение в чат.
+            assessment: Контракт полностью покрывает вариант DeepSeek и отдельно оговаривает
+              продолжение анализа в текущей сессии.
     manifest:
       schema_version: 1
       comparison:
         baseline: null
         current:
-          id: working-8ec03935d585edcffefeeacdbe5ffa7adc81bbb6546434a7469aa7435ba4d517
-          digest: sha256:c4cb45d576c22530754f2d8036f8e6bc610779ee80215fc90d56420974df4a27
+          id: working-ed5bcf8b8aa9e985139526ebd1d1118c2aa9f8b2785d1fa99499c8b1e3ff0dcc
+          digest: sha256:670eee494e0846e2219f94943e18fd9b11cd9a0eab2473b400d9b033f12f6b17
       module:
         id: archiview-bridges
         baseline_path: null
         current_path: bridges
       analyzer:
-        name: archiview-grasp
+        name: archiview-composition
         version: "1"
         config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
       scope: module
@@ -479,37 +488,33 @@ results:
               id: I1
             text: Мосты обеспечивают регистрацию хоста и доставку поручений для Codex
               Desktop и DeepSeek Harness.
-      instructions: 'Проверь композицию по собственному контракту и контрактам
-        непосредственных детей. Разбери детей по их роли относительно обещания
-        родителя. Для непосредственных исполнителей проверь совместимость их
-        контрактов между собой и способность вместе выполнить обещание родителя.
-        Для утилит (Pure Fabrication) укажи потребителя и задачу, проверь
-        достаточность и границы обязанностей. Для листа объясни неприменимость
-        композиции. Выводы и замечания обоснуй сохранёнными контрактами. Заполни
-        report.extensions["archiview.grasp"] для каждого непосредственного
-        ребёнка из экспорта: moduleId, role (executor или utility), task
-        (задача), assessment (результат сравнения). Для утилиты добавь consumers
-        со списком потребителей; если по контрактам потребитель не установлен,
-        укажи это в assessment и оставь пустой список. Для листа используй
-        пустой массив. Код, контракты предков и более глубоких потомков в эту
-        проверку не входят.'
+      instructions: 'Проверь агрегатор по его контракту и контрактам непосредственных
+        детей. Установи общий признак, по которому сгруппированы модули,
+        соответствие каждого участника этому признаку и покрытие обещанного
+        состава или вариантов применения. Дети агрегатора могут использоваться
+        самостоятельно. Выводы и замечания обоснуй сохранёнными контрактами.
+        Заполни report.extensions["archiview.composition"] для каждого
+        непосредственного ребёнка: moduleId, role (executor для участника
+        агрегатора в формате отчёта), task (назначение участника), assessment
+        (соответствие составу группы). Код, контракты предков и более глубоких
+        потомков в эту проверку не входят.'
       context: {}
-      analysis_type: grasp
+      analysis_type: composition
       source_snapshot:
-        id: working-8ec03935d585edcffefeeacdbe5ffa7adc81bbb6546434a7469aa7435ba4d517
-        digest: sha256:8ec03935d585edcffefeeacdbe5ffa7adc81bbb6546434a7469aa7435ba4d517
-      source_head: a01e0166d2b853bc85b9ea49e163005902d9c8b8
-      source_captured_at: 2026-11-26T11:11:51.186Z
+        id: working-ed5bcf8b8aa9e985139526ebd1d1118c2aa9f8b2785d1fa99499c8b1e3ff0dcc
+        digest: sha256:ed5bcf8b8aa9e985139526ebd1d1118c2aa9f8b2785d1fa99499c8b1e3ff0dcc
+      source_head: d76361933610679aa64c83b8c738461c13e094b3
+      source_captured_at: 2026-11-27T09:38:21.364Z
       review_scope: self
       model:
         provider: openai
-        id: gpt-6
-      prompt_digest: sha256:ce4e0a6e5830ccf0f73bea5481b0048f8d554cc947718b8e65ebcbb7f9213fbf
+        id: gpt-6.2-sol
+      prompt_digest: sha256:3dedf34152d838c874eb591daad36dbd12feb50ebda7cc63689f1ff56b7e5fd6
     baseline: null
     current:
       schema_version: 2
-      id: working-8ec03935d585edcffefeeacdbe5ffa7adc81bbb6546434a7469aa7435ba4d517
-      digest: sha256:c4cb45d576c22530754f2d8036f8e6bc610779ee80215fc90d56420974df4a27
+      id: working-ed5bcf8b8aa9e985139526ebd1d1118c2aa9f8b2785d1fa99499c8b1e3ff0dcc
+      digest: sha256:670eee494e0846e2219f94943e18fd9b11cd9a0eab2473b400d9b033f12f6b17
       kind: working
       complete: true
       modules:
@@ -526,6 +531,7 @@ results:
               kind: group
 
               extensions:
+                archiview.composition: aggregator
                 archiview.roles: [domain]
               purpose: Регистрировать работающие harness и создавать в выбранном
               хосте чат для поручения ArchiView.
@@ -541,6 +547,7 @@ results:
               title: Bridges
               kind: group
               extensions:
+                archiview.composition: aggregator
                 archiview.roles:
                   - domain
               purpose: Регистрировать работающие harness и создавать в выбранном хосте чат для
@@ -552,10 +559,10 @@ results:
           documentPath: .archiview/modules/archiview-bridges.yaml
           files:
             - path: .archiview/modules/archiview-bridges.yaml
-              hash: decebbfc4b831133443cf266266d266bc1ad5888
+              hash: 31d46c181462dea1398ef90fa3f7d9d40ee2833f
               mode: "100644"
           sourceFiles: 0
-          fingerprint: sha256:3628b0691bf71e4588d9ab1d6ef2ef0ba3667d452d1d7c6fe1b54e8b62f46848
+          fingerprint: sha256:51fffefd3f9f91b3395fdea412abac6ec7c0341a95684fa32ee90a9215e59249
         - directory: bridges/codex
           document:
             state: documented
@@ -659,7 +666,7 @@ results:
         - kind: file
           path: .archiview/modules/archiview-bridges.yaml
           start_line: 1
-          end_line: 11
+          end_line: 12
           text: >
             schema_version: 1
 
@@ -670,6 +677,7 @@ results:
             kind: group
 
             extensions:
+              archiview.composition: aggregator
               archiview.roles: [domain]
             purpose: Регистрировать работающие harness и создавать в выбранном
             хосте чат для поручения ArchiView.
@@ -678,7 +686,7 @@ results:
 
             invariants:
               I1: Мосты обеспечивают регистрацию хоста и доставку поручений для Codex Desktop и DeepSeek Harness.
-          id: sha256:652e3adc6f691d1aa4523c2ae7ac3fdebc7774595b78f764e8cf27384da67dc4
+          id: sha256:ccfe44961c39827714a03f3adde703126658451777facb3f97fcfa17b098605c
         - kind: file
           path: .archiview/modules/archiview-codex.yaml
           start_line: 1
@@ -739,11 +747,11 @@ results:
       observations:
         archiview-bridges:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 399
-          grasp: 8
-          implementation: 3
-      scope_digest: sha256:55f431206a2ef13a96f2924bd6f73b4972879cf6671d26ee36f8da4e02b6cb64
-    input_digest: sha256:ec56ec45e689958f886f06939e37e44db31f4b5da3b37d931f99317f3208e045
-    result_digest: sha256:5f8b50d634d53fbaf38e3d09ce7441531cd8946c95a5cab7dcea0c447a479431
-    content_digest: sha256:3c6592bbc99be9a92842571a019aff3a9879e1582fe2d26f90512d4eab9a74bb
-    registration_order: 999
+          revision: 467
+          composition: 76
+          implementation: 71
+      scope_digest: sha256:e8f1151bb2c3b755f008f5ee2aad677944a49751e6c2b6feb1c58d4694d0e69f
+    input_digest: sha256:e752d735e993c588d9ceacae00ffa6012748eb6d048caa72e4a5fd0d9219615e
+    result_digest: sha256:fe5b244062b7e8b809ef9679458a0a6563b0a7c2c9b89f6ec0f7ed351d4ea1fa
+    content_digest: sha256:f8c5c9234ea8b970714be9dfacae2b7f98255516d7911520e2a89bd0e31ecdba
+    registration_order: 1112

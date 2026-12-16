@@ -14,6 +14,7 @@ import { parseYaml } from "../framework/serialization/yaml.js";
 import { digest } from "../framework/serialization/digest.js";
 import { normalizeAnalysisType } from "../framework/ai-report/types.js";
 import { createReviewInput } from "../analyse/module-review/review-input.js";
+import { analysisApplicabilityError } from "../analyse/module-review/analysis-scope.js";
 import { checkPreparedIndex } from "../analyse/module-review/report-index.js";
 import { moduleContext, moduleInventory } from "../analyse/project-sources/inventory.js";
 import { resolveWorkspaceRepository } from "../analyse/project/workspace.js";
@@ -263,6 +264,11 @@ async function execute(prepareWeb?: () => Promise<void>) {
       if (!values.output) throw new Error("--export-review-input requires --output");
       const comparison = await reports.publishedComparison();
       if (!comparison) throw new Error("No complete published comparison");
+      if (analysisType) {
+        const module = comparison.current.modules.find(module => module.document.contract?.id === values["export-review-input"]);
+        const message = module && analysisApplicabilityError(analysisType, comparison.current, module);
+        if (message) throw new Error(message);
+      }
       const input = createReviewInput(digest(store.snapshotRoot), comparison.baseline, comparison.current,
         values["export-review-input"], {analysisType});
       await writeFile(values.output, stringify(input, { aliasDuplicateObjects: false }), { flag: "wx" });

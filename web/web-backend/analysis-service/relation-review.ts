@@ -4,6 +4,7 @@ import path from "node:path";
 import type { SnapshotStore } from "../../../analyse/git-changes/snapshot-store.js";
 import { dependencyCycles } from "../../../analyse/implementation/dependency-cycles.js";
 import { hasRelationSources, readRelationGraph, relationGraphPath } from "../../../analyse/module-relations/store.js";
+import { compositionVisibilityFindings, type CompositionVisibilityFinding } from "../../../analyse/composition/visibility.js";
 import { moduleId } from "../../../analyse/module-review/module-state.js";
 import type { CycleStep, RelationGraph, Site } from "../../../framework/module-relations/types.js";
 import { digest } from "../../../framework/serialization/digest.js";
@@ -25,7 +26,7 @@ type GraphState =
   | {status: "indexed"; graphId: string; graph: RelationGraph};
 
 export type RelationReviewStatus = Exclude<GraphState, {status: "indexed"}>
-  | {status: "pending"; graphId: string; message?: string}
+  | {status: "pending"; graphId: string; message?: string; findings: CompositionVisibilityFinding[]}
   | {status: "reviewed"; graphId: string; report: RelationReviewReport; findings: RelationFinding[]};
 
 function graphCycles(graph: RelationGraph) {
@@ -75,7 +76,8 @@ function hasGraphEvidence(graph: RelationGraph) {
         Number.isSafeInteger(use.line) && use.line > 0 && Number.isSafeInteger(use.column) && use.column > 0)));
 }
 
-function readReport(value: unknown, graphId: string, graph: RelationGraph): RelationReviewReport {
+function readReport(value: unknown, graphId: string, graph: RelationGraph,
+  visibility: CompositionVisibilityFinding[]): RelationReviewReport {
   const report = fields(value);
   if (report.graphId !== graphId) throw new Error("Граф связей изменился. Требуется разбор текущего graphId");
   const summary = summaryText(report.summary);
@@ -102,7 +104,10 @@ function readReport(value: unknown, graphId: string, graph: RelationGraph): Rela
     });
     return {summary, evidence};
   });
-  return {graphId, summary, findings};
+  const findingKey = ({summary, evidence}: RelationFinding) => JSON.stringify([summary,
+    evidence.map(({from, to, file, line, column}) => [from, to, file, line, column])]);
+  const automatic = new Set(visibility.map(findingKey));
+  return {graphId, summary, findings: findings.filter(finding => !automatic.has(findingKey(finding)))};
 }
 
 /** Keeps the substantive review tied to both the SCIP graph and the module contracts it was checked against. */
@@ -132,15 +137,16 @@ export class RelationReviews {
     const target = await this.target(snapshot);
     if (target.status !== "indexed") return target;
     const {graphId, graph} = target;
+    const visibility = compositionVisibilityFindings(graph.edges, snapshot.modules);
     let report: RelationReviewReport;
     try {
       const file = await this.reportPath(graphId);
-      report = readReport(JSON.parse(await readFile(file, "utf8")), graphId, graph);
+      report = readReport(JSON.parse(await readFile(file, "utf8")), graphId, graph, visibility);
     } catch (error) {
       const message = errorDetails(error);
-      return {status:"pending", graphId, ...(message.code !== "ENOENT" && {message:message.message})};
+      return {status:"pending", graphId, findings:visibility, ...(message.code !== "ENOENT" && {message:message.message})};
     }
-    return {status:"reviewed", graphId, report, findings:[...cycleFindings(graphCycles(graph)), ...report.findings]};
+    return {status:"reviewed", graphId, report, findings:[...cycleFindings(graphCycles(graph)), ...visibility, ...report.findings]};
   }
 
   private async indexed(snapshot: Snapshot) {
@@ -161,12 +167,13 @@ export class RelationReviews {
       edges: graph.edges.length,
       modules: snapshot.modules.map(module => ({id:moduleId(module), directory:module.directory})),
       cycles: graphCycles(graph),
+      visibilityFindings: compositionVisibilityFindings(graph.edges, snapshot.modules),
     };
   }
 
   async complete(snapshot: Snapshot, value: unknown) {
     const {graphId, graph} = await this.indexed(snapshot);
-    const report = readReport(value, graphId, graph);
+    const report = readReport(value, graphId, graph, compositionVisibilityFindings(graph.edges, snapshot.modules));
     const file = await this.reportPath(graphId);
     await mkdir(path.dirname(file), {recursive:true});
     const temporary = file + "." + randomUUID();

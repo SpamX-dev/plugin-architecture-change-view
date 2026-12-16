@@ -10,7 +10,7 @@ import type { ComparisonView, FileDiffArgs, ModuleArgs, ModuleDetail } from "./a
 import { fileDiff } from "./file-diff.js";
 import * as relations from "./relations.js";
 import { ApplicationError } from "./errors.js";
-import { metadata, moduleDetail, moduleSummary, reviewSummary, currentAnalysisEntries, analysisSummary } from "./module-view.js";
+import { metadata, moduleDetail, moduleSummary, populateAnalysisApplicability, reviewSummary, currentAnalysisEntries, analysisSummary } from "./module-view.js";
 import type { SessionView } from "./session-view.js";
 
 /** Open the published comparison using only its portable work directory. */
@@ -34,6 +34,7 @@ export async function createPublishedView({ root: project, stateDirectory }: { r
       reviewStatus: report.review_status ?? null, ...(published.hasReviews(id) ? {} : { review: null }) };
   });
   const target = { id: "current", kind: "current", label: "Последнее опубликованное состояние", capturedAt: current.capturedAt };
+  populateAnalysisApplicability(modules, current, baseline);
   const comparison: ComparisonView = structuredClone({ ...tree, published: true, id, modules: modules.map(moduleSummary),
     reviewDiagnostics: [...new Set(published.reports.flatMap(report => report.storage_diagnostics ?? []))],
     target, timeline: [target], baselines: baseline ? [metadata(baseline)] : [], historyHasMore: false });
@@ -46,7 +47,14 @@ export async function createPublishedView({ root: project, stateDirectory }: { r
   }
   async function getModule(args: ModuleArgs): Promise<ModuleDetail> {
     const module = selectedModule(args);
-    if (args.analysis === false) return moduleDetail(module, [], undefined, modules, root, work);
+    const visible = module.after ?? module.before;
+    const snapshot = module.after ? current : baseline;
+    const issues = visible && snapshot ? await relations.getCompositionRelationIssues(root, stateDirectory, snapshot, visible) : [];
+    function withIssues(detail: ModuleDetail) {
+      if (issues.length) detail.compositionIssues = [...(detail.compositionIssues ?? []), ...issues];
+      return detail;
+    }
+    if (args.analysis === false) return withIssues(moduleDetail(module, [], undefined, modules, root, work));
     try {
       const entries = await readReviews(module.moduleId ?? "directory:" + module.directory);
       model ??= createReportModel(baseline, current);
@@ -54,7 +62,7 @@ export async function createPublishedView({ root: project, stateDirectory }: { r
       const detail = moduleDetail({ ...module, review: reviewSummary(entries, model) },
         args.currentOnly ? selected : entries, model, modules, root, work);
       detail.analyses = await analysisSummary(selected, decisions, detail.reviews);
-      return detail;
+      return withIssues(detail);
     } catch (cause) {
       if (cause instanceof PublicationChanged || errorDetails(cause).code === "ENOENT")
         throw new ApplicationError("STALE_VIEW", "Публикация изменилась. Откройте сохранённое состояние ещё раз.");

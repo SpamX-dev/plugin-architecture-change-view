@@ -2,13 +2,13 @@ schema_version: 3
 kind: module_reviews
 module_id: archiview-module-review
 results:
-  implementation:
+  composition:
     schema_version: 2
     kind: review
     module_id: archiview-module-review
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-5c6bed02-50f0-4fb4-b4fd-68723619ccbd
-    check_hash: 5a898ca0750dd2e66b27af1a1b519f04c58b5480a741a2a2cb65ed81a5a1435a
+    review_id: review-656966e3-cdab-4def-9048-ec84f6688a0a
+    check_hash: 30853520b9d23619412168c31b76b8ef666ba052f67edee38f6339710e75a5f0
     check_manifest:
       domain: archiview/module-check/v1
       project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
@@ -17,8 +17,388 @@ results:
       current:
         exists: true
         directory: analyse/module-review
-        self_digest: sha256:fcd0f02f251ed29dc7bc82d9a51c0976d51513a16613c7f64364a4280fc38aed
-        subtree_digest: sha256:df39e5bd50a006213997fe7add083362d160e713aac58283cb5ce19c71cff36a
+        self_digest: sha256:3d5af3d96d0531401b9035d8e2d18d3b81fc10bdcac73a4f7dd32de42d36d07c
+        subtree_digest: sha256:d3384f1f1351a6199655138b52d9536319121f8f0d68682d10488c46eff1fed9
+      analyzer:
+        name: archiview-structure
+        version: 1.1.0
+        config_digest: sha256:d4208fd53122193eb2daea0c208071c378c8d7635a8b73431fec88a63f5cd518
+    analysis_kind: semantic
+    format: native-v2
+    inputs:
+      schema_version: 1
+      scope: self
+      contract_scope: own
+      current:
+        exists: true
+        state:
+          normalization: archiview/module-state/v1
+          module_id: archiview-module-review
+          directory: analyse/module-review
+          own_files: []
+          contract:
+            id: archiview-module-review
+            kind: module
+            purpose: Готовить входные данные проверки модуля, сохранять проверенные отчёты и
+              показывать актуальность результатов относительно выбранных
+              снимков.
+            boundaries:
+              B1: Содержательная проверка относится к модулю и входным данным, указанным в её
+                манифесте.
+              B2: Повторный импорт того же результата сохраняет исходную запись проверки.
+              B3: Опубликованные результаты анализа доступны из файлов модуля текущего формата
+                для выбранного состояния проекта.
+            invariants:
+              I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не
+                более одного результата.
+              I2: История опубликованных результатов анализа хранится в Git.
+          children: []
+        complete: true
+        dependencies: []
+        dependency_coverage:
+          status: complete
+          potential_influence: []
+      baseline: null
+      baseline_identity: null
+      current_digest: sha256:1bd16a334f9ce2fce5e2c2d4f1caeb3b05a3433f467d38f5d8b9bb5b0d8d7752
+      change_digest: sha256:43eda7d498bb56dcb5ac9eb5a7304aaf2cca873a3a9bd77f508482e35f0783f3
+    report:
+      schema_version: 1
+      id: review-656966e3-cdab-4def-9048-ec84f6688a0a
+      module:
+        id: archiview-module-review
+        baseline_path: null
+        current_path: analyse/module-review
+      comparison:
+        baseline: null
+        current:
+          id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
+          digest: sha256:32c91ced6be2e1b89b748982a69e1cc22d4fc55b1eab95ff8408c2283616b51e
+      analysis:
+        created_at: 2026-11-27T06:38:57.466Z
+        analyzer:
+          name: archiview-composition
+          version: "1"
+          config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
+        input_digest: sha256:29f0d51a96c15887b7dfd3dade7904466a034922c180a80ac9817c871298e054
+        scope: module
+        coverage:
+          status: complete
+          limitations: []
+        model:
+          provider: OpenAI
+          id: GPT-6 Codex
+        prompt_digest: sha256:591d68c64a739aa53660b880e7160f62b915ea7c995a0e279914e8840fa8b96a
+      observed:
+        baseline: null
+        current:
+          summary: Module review — лист. В сохранённой области композиции представлен
+            только его собственный контракт. Согласованность распределения
+            работы между детьми здесь неприменима.
+          responsibilities: []
+      checks:
+        - id: check-1
+          contract:
+            snapshot: current
+            module_id: archiview-module-review
+            section: purpose
+            id: purpose
+          subject: current
+          verdict: not_applicable
+          explanation: Подготовка входов, хранение и определение актуальности закреплены
+            за самим модулем. Экспорт содержит только его контракт.
+          evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+        - id: check-2
+          contract:
+            snapshot: current
+            module_id: archiview-module-review
+            section: boundaries
+            id: B1
+          subject: current
+          verdict: not_applicable
+          explanation: Привязку проверки к манифесту устанавливает собственный контракт.
+            Непосредственные дети, между которыми можно было бы распределить эту
+            границу, отсутствуют.
+          evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+        - id: check-3
+          contract:
+            snapshot: current
+            module_id: archiview-module-review
+            section: boundaries
+            id: B2
+          subject: current
+          verdict: not_applicable
+          explanation: Идемпотентность повторного импорта закреплена за листом. В срезе
+            нет отдельного контракта ребёнка, который должен был бы её
+            обеспечить.
+          evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+        - id: check-4
+          contract:
+            snapshot: current
+            module_id: archiview-module-review
+            section: boundaries
+            id: B3
+          subject: current
+          verdict: not_applicable
+          explanation: Доступ к актуальным файлам публикации обещает сам лист.
+            Согласовывать формат или чтение с контрактами детей не требуется.
+          evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+        - id: check-5
+          contract:
+            snapshot: current
+            module_id: archiview-module-review
+            section: invariants
+            id: I1
+          subject: current
+          verdict: not_applicable
+          explanation: Ограничение одной записи на модуль и вид относится к самому листу.
+            Между контрактами детей этот инвариант не распределён.
+          evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+        - id: check-6
+          contract:
+            snapshot: current
+            module_id: archiview-module-review
+            section: invariants
+            id: I2
+          subject: current
+          verdict: not_applicable
+          explanation: Хранение истории в Git указано в собственном контракте. У модуля
+            нет непосредственных детей, чтобы проверить распределение этой
+            обязанности.
+          evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+      findings: []
+      assessment:
+        current:
+          verdict: not_applicable
+          summary: Module review — лист. В сохранённой области композиции представлен
+            только его собственный контракт. Согласованность распределения
+            работы между детьми здесь неприменима.
+        change:
+          verdict: not_applicable
+          summary: Первый анализ без базового снимка.
+      extensions:
+        archiview.composition: []
+    manifest:
+      schema_version: 1
+      comparison:
+        baseline: null
+        current:
+          id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
+          digest: sha256:32c91ced6be2e1b89b748982a69e1cc22d4fc55b1eab95ff8408c2283616b51e
+      module:
+        id: archiview-module-review
+        baseline_path: null
+        current_path: analyse/module-review
+      analyzer:
+        name: archiview-composition
+        version: "1"
+        config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
+      scope: module
+      clause_format: purpose
+      contract_scope: own
+      contracts:
+        baseline: []
+        current:
+          - reference:
+              snapshot: current
+              module_id: archiview-module-review
+              section: purpose
+              id: purpose
+            text: Готовить входные данные проверки модуля, сохранять проверенные отчёты и
+              показывать актуальность результатов относительно выбранных
+              снимков.
+          - reference:
+              snapshot: current
+              module_id: archiview-module-review
+              section: boundaries
+              id: B1
+            text: Содержательная проверка относится к модулю и входным данным, указанным в
+              её манифесте.
+          - reference:
+              snapshot: current
+              module_id: archiview-module-review
+              section: boundaries
+              id: B2
+            text: Повторный импорт того же результата сохраняет исходную запись проверки.
+          - reference:
+              snapshot: current
+              module_id: archiview-module-review
+              section: boundaries
+              id: B3
+            text: Опубликованные результаты анализа доступны из файлов модуля текущего
+              формата для выбранного состояния проекта.
+          - reference:
+              snapshot: current
+              module_id: archiview-module-review
+              section: invariants
+              id: I1
+            text: Для каждой пары модуля и вида анализа в рабочей публикации допускается не
+              более одного результата.
+          - reference:
+              snapshot: current
+              module_id: archiview-module-review
+              section: invariants
+              id: I2
+            text: История опубликованных результатов анализа хранится в Git.
+      instructions: 'Проверь композицию по собственному контракту и контрактам
+        непосредственных детей. Разбери детей по их роли относительно обещания
+        родителя. Для непосредственных исполнителей проверь совместимость их
+        контрактов между собой и способность вместе выполнить обещание родителя.
+        Для утилит (Pure Fabrication) укажи потребителя и задачу, проверь
+        достаточность и границы обязанностей. Для листа объясни неприменимость
+        композиции. Выводы и замечания обоснуй сохранёнными контрактами. Заполни
+        report.extensions["archiview.composition"] для каждого непосредственного
+        ребёнка из экспорта: moduleId, role (executor или utility), task
+        (задача), assessment (результат сравнения). Для утилиты добавь consumers
+        со списком потребителей; если по контрактам потребитель не установлен,
+        укажи это в assessment и оставь пустой список. Для листа используй
+        пустой массив. Код, контракты предков и более глубоких потомков в эту
+        проверку не входят.'
+      context: {}
+      analysis_type: composition
+      source_snapshot:
+        id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
+        digest: sha256:70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
+      source_head: 6fe16e3a4f9d9da78e2f8154cd44160b38fa0f87
+      source_captured_at: 2026-11-27T06:38:57.450Z
+      review_scope: self
+      model:
+        provider: OpenAI
+        id: GPT-6 Codex
+      prompt_digest: sha256:591d68c64a739aa53660b880e7160f62b915ea7c995a0e279914e8840fa8b96a
+    baseline: null
+    current:
+      schema_version: 2
+      id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
+      digest: sha256:32c91ced6be2e1b89b748982a69e1cc22d4fc55b1eab95ff8408c2283616b51e
+      kind: working
+      complete: true
+      modules:
+        - directory: analyse/module-review
+          document:
+            state: documented
+            text: >
+              schema_version: 1
+
+              id: archiview-module-review
+
+              title: Module review
+
+              kind: module
+
+              extensions:
+                archiview.roles: [service]
+              purpose: Готовить входные данные проверки модуля, сохранять
+              проверенные отчёты и показывать актуальность результатов
+              относительно выбранных снимков.
+
+              boundaries:
+                B1: Содержательная проверка относится к модулю и входным данным, указанным в её манифесте.
+                B2: Повторный импорт того же результата сохраняет исходную запись проверки.
+                B3: Опубликованные результаты анализа доступны из файлов модуля текущего формата для выбранного состояния проекта.
+              invariants:
+                I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не более одного результата.
+                I2: История опубликованных результатов анализа хранится в Git.
+            format: yaml
+            contract:
+              schema_version: 1
+              id: archiview-module-review
+              title: Module review
+              kind: module
+              extensions:
+                archiview.roles:
+                  - service
+              purpose: Готовить входные данные проверки модуля, сохранять проверенные отчёты и
+                показывать актуальность результатов относительно выбранных
+                снимков.
+              boundaries:
+                B1: Содержательная проверка относится к модулю и входным данным, указанным в её
+                  манифесте.
+                B2: Повторный импорт того же результата сохраняет исходную запись проверки.
+                B3: Опубликованные результаты анализа доступны из файлов модуля текущего формата
+                  для выбранного состояния проекта.
+              invariants:
+                I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не
+                  более одного результата.
+                I2: История опубликованных результатов анализа хранится в Git.
+          documentPath: .archiview/modules/archiview-module-review.yaml
+          files:
+            - path: .archiview/modules/archiview-module-review.yaml
+              hash: 4a474cf8979bdcfe57ac0144ae8f28419e5d470b
+              mode: "100644"
+          sourceFiles: 0
+          fingerprint: sha256:29a16d1cd3fab1d44cc1614773b053919df6aaec1d8200f668b66f1ca38af187
+      facts:
+        - kind: file
+          path: .archiview/modules/archiview-module-review.yaml
+          start_line: 1
+          end_line: 15
+          text: >
+            schema_version: 1
+
+            id: archiview-module-review
+
+            title: Module review
+
+            kind: module
+
+            extensions:
+              archiview.roles: [service]
+            purpose: Готовить входные данные проверки модуля, сохранять
+            проверенные отчёты и показывать актуальность результатов
+            относительно выбранных снимков.
+
+            boundaries:
+              B1: Содержательная проверка относится к модулю и входным данным, указанным в её манифесте.
+              B2: Повторный импорт того же результата сохраняет исходную запись проверки.
+              B3: Опубликованные результаты анализа доступны из файлов модуля текущего формата для выбранного состояния проекта.
+            invariants:
+              I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не более одного результата.
+              I2: История опубликованных результатов анализа хранится в Git.
+          id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+      diagnostics: []
+      evidenceLimitations: []
+      scoped: true
+      observations:
+        archiview-module-review:
+          lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
+          revision: 430
+          composition: 4
+          implementation: 49
+      scope_digest: sha256:996ce14647a25399cb6c60f94e7f45de58b4240fcae9c23e669420ac7bace85c
+    input_digest: sha256:88fdda0dbcc67ce955b93d52b2f6e542b37d823d9cb66fbb692a55e9ab702fa5
+    result_digest: sha256:aa4df13e49849c244c7db9fd95b04af3b085c04b224200f9d5d19c0d5051b1a2
+    content_digest: sha256:1ec3f027d69ab5b9078758b0b78497d750f07fd4d7c0c91eaf9b4716be72fd39
+    registration_order: 1086
+  implementation:
+    schema_version: 2
+    kind: review
+    module_id: archiview-module-review
+    project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
+    review_id: review-1c94ffc6-29f2-43de-bc03-dfd1115c5cf5
+    check_hash: 7c62f8de2f3029e9c39c2b34677971ae0b6c45955054a2560ef4db9f5f092ace
+    check_manifest:
+      domain: archiview/module-check/v1
+      project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
+      module_id: archiview-module-review
+      baseline: null
+      current:
+        exists: true
+        directory: analyse/module-review
+        self_digest: sha256:5991e840938f249b53145a069e1686c0dda0793561f39c7983016bf2f7ea8ce7
+        subtree_digest: sha256:6fc712f49558032ad3cdee6be91203c97067188edba1880f1f5ad8124a26f002
       analyzer:
         name: archiview-structure
         version: 1.1.0
@@ -37,7 +417,7 @@ results:
           directory: analyse/module-review
           own_files:
             - path: analyse/module-review/analysis-scope.ts
-              digest: sha256:a682710c2a4a02156f1e886fcd7c4d15c1ad1593234483f2bdae1f432cc33298
+              digest: sha256:bc43a1282641f8dd189bb4dde51df874417780fca952c2b1fd5bf7b842abca9d
               normalization: text-lf/v1
             - path: analyse/module-review/analysis-timeline.ts
               digest: sha256:ab68d507f7659ba71e94e3d4c7fb8db2bc561814b3ba29ad2cf749579377b541
@@ -85,7 +465,7 @@ results:
               digest: sha256:7c990418aaa559cebae811cb07f2a416822f1ada35c73bb86f79fed8310d5a64
               normalization: text-lf/v1
             - path: analyse/module-review/review-input.ts
-              digest: sha256:e6fd34f6e534cb2b86692693d6296c8fecd01d4c94d9f23187bbd3dadd42401c
+              digest: sha256:3f532993402fb0a8579c72847bac722b0d4163ab9721cb8aa2305dff88daf846
               normalization: text-lf/v1
             - path: analyse/module-review/review-state.ts
               digest: sha256:7d56aad2a116e0697ba3bee383d4a1673a32531b4f154ea7405025d9c801e4f9
@@ -123,11 +503,11 @@ results:
           potential_influence: []
       baseline: null
       baseline_identity: null
-      current_digest: sha256:d8ab3a6cfb18dc81c2695be6570dc3ab770ece2dc015bc3340f29f3fd0af1d10
-      change_digest: sha256:32fe63d157c0f3a3696af52664060a7a94906c193bf329b33bfff3f4834feaf6
+      current_digest: sha256:905289b6720d244bc7b4110a77d2362945de68875a8d42ee0fd9511f5685dc76
+      change_digest: sha256:d73ef456056d090faa8969a83c3fb8349a26c8da91d6934c46c0e1ec57fefdaf
     report:
       schema_version: 1
-      id: review-5c6bed02-50f0-4fb4-b4fd-68723619ccbd
+      id: review-1c94ffc6-29f2-43de-bc03-dfd1115c5cf5
       module:
         id: archiview-module-review
         baseline_path: null
@@ -135,54 +515,56 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-c84829e198563c6a7325850cda902b211e468a58797a7c5a5cc58046ce0d83e4
-          digest: sha256:f1ce79fb43cb446eeed06ff7117e321d18a57b2e050a03dada2c137701cb86cf
+          id: working-1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+          digest: sha256:feee67c4afe25e85433c34175139ae673ddd876bf15dbafadcb0ee591f29d7aa
       analysis:
-        created_at: 2026-11-27T06:40:56.734Z
+        created_at: 2026-11-27T09:38:19.138Z
         analyzer:
           name: archiview-implementation
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:599c76934a27120799370d4dfba0dfb2b6249086a6b291479a9ba60d6d54298f
+        input_digest: sha256:83dd66a31e8b848531713afcc008fae4e0eaaaf20fdbf31844771e49c9640350
         scope: module
         coverage:
           status: complete
           limitations: []
         model:
-          provider: OpenAI
-          id: GPT-6 Codex
-        prompt_digest: sha256:d924db9b954b434b3a2065400d80dcee9ceb88b3fc894c9269bf9b0bc9e1db7c
+          provider: openai
+          id: gpt-6.2-sol
+        prompt_digest: sha256:30893bc5ca9d9e02e4c9f5f147ac6df80e46fe30344f0b61e07c32ac0bae87e8
       observed:
         baseline: null
         current:
-          summary: Модуль формирует и проверяет входы выбранного анализа, публикует по
-            одному результату каждого вида для модуля и определяет актуальность
-            по снимкам. Исторические публикации читает из дерева выбранной
-            ревизии Git.
+          summary: Модуль выделяет область выбранного анализа, связывает содержательный
+            отчёт с экспортированными данными, контролирует сохранение
+            результатов и вычисляет пригодность к выбранному состоянию.
           responsibilities:
-            - text: Формировать ограниченные видом проверки входы модуля и проверять
-                идентичность манифеста, отчёта и сохранённых фактов.
+            - text: Подготовить манифест с типом, областью, анализатором и исходной ссылкой и
+                сохранить только доказательства указанного вида.
               evidence:
                 - snapshot: current
-                  fact_id: sha256:948d97c14049cfbfc020d50e4c40283708a3ae4c4edbbb71359e4b25e227e3af
+                  fact_id: sha256:b288b1a5c096e748e58690085b60826ed49f9068cd2b65e8d0f6748d8ae0af3c
                 - snapshot: current
-                  fact_id: sha256:1ae9748f642f9b7328f1e66d61a9a54ac2de89e082e913913c92a2cd86f8274b
+                  fact_id: sha256:ac421b4bba690c0a2d5d432e4e4a8104756d84b317fad8aaf9ab66b422053d06
+            - text: Проверить соответствие результата манифесту и срезу, сохранить
+                единственную запись на слот и распознать повторное представление
+                отчёта.
+              evidence:
                 - snapshot: current
                   fact_id: sha256:b42414f77e5e34cb8f96b9bc9e5a7ec187b222bdaa83f3f924f874ee546e19db
-            - text: Под блокировкой принимать результаты, опознавать повторы, заменять
-                результат нужного вида и публиковать файлы модулей.
-              evidence:
                 - snapshot: current
                   fact_id: sha256:a5d89b8fde864581da2748856f66035316d982a2eadd26f3706a039c594161d8
-            - text: Читать сохранённую публикацию Git-коммита и вычислять актуальность
-                результата по входам и наблюдениям.
+            - text: Предоставить актуальность по выбранному снимку и результаты из
+                опубликованных файлов или дерева Git.
               evidence:
-                - snapshot: current
-                  fact_id: sha256:d398aefbc9043345630410d365833559f584ea8b0010bd9d086eb0ca0999769c
                 - snapshot: current
                   fact_id: sha256:c6ab8cb7f38e29d92921c6413ac751250fb6be30ebdaa01828522d05f1715c5f
                 - snapshot: current
                   fact_id: sha256:5e959b1b68fedda679d75414ab247f352b17b8792b6c07fbac3685c055ab9fb2
+                - snapshot: current
+                  fact_id: sha256:4bc7ce17d8ea7242299f7c8ff5833685f2839f71e4c656b3cccc4a0fa91a51d3
+                - snapshot: current
+                  fact_id: sha256:d398aefbc9043345630410d365833559f584ea8b0010bd9d086eb0ca0999769c
       checks:
         - id: check-1
           contract:
@@ -192,19 +574,21 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: analysisModules и analysisSnapshot ограничивают факты видом
-            анализа. createReviewInput формирует манифест и снимки. ReportStore
-            проверяет поступивший результат, а freshness сопоставляет
-            сохранённые входы и наблюдения с выбранным состоянием.
+          explanation: createReviewInput фиксирует исходный снимок, срез и инструкции,
+            saveReview проверяет и публикует результаты, freshness и
+            AnalysisHistory проверяют принадлежность и изменения относительно
+            выбранного снимка.
           evidence:
             - snapshot: current
-              fact_id: sha256:948d97c14049cfbfc020d50e4c40283708a3ae4c4edbbb71359e4b25e227e3af
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
             - snapshot: current
-              fact_id: sha256:1ae9748f642f9b7328f1e66d61a9a54ac2de89e082e913913c92a2cd86f8274b
+              fact_id: sha256:b288b1a5c096e748e58690085b60826ed49f9068cd2b65e8d0f6748d8ae0af3c
             - snapshot: current
               fact_id: sha256:a5d89b8fde864581da2748856f66035316d982a2eadd26f3706a039c594161d8
             - snapshot: current
               fact_id: sha256:c6ab8cb7f38e29d92921c6413ac751250fb6be30ebdaa01828522d05f1715c5f
+            - snapshot: current
+              fact_id: sha256:5e959b1b68fedda679d75414ab247f352b17b8792b6c07fbac3685c055ab9fb2
         - id: check-2
           contract:
             snapshot: current
@@ -213,15 +597,17 @@ results:
             id: B1
           subject: current
           verdict: consistent
-          explanation: validateReviewEntry сверяет module_id, поля module и comparison в
-            манифесте и отчёте, отпечатки входов, происхождение снимков, путь
-            модуля и хеши фактов. validateTypedAnalysis дополнительно проверяет
-            набор входов для конкретного вида анализа.
+          explanation: analysisSnapshot ограничивает реализацию собственным контрактом и
+            исходниками, композицию — собственным контрактом и декларациями
+            непосредственных детей. validateTypedAnalysis сверяет анализатор,
+            тип, текущий модуль и набор фактов с ожидаемой областью.
           evidence:
             - snapshot: current
-              fact_id: sha256:b42414f77e5e34cb8f96b9bc9e5a7ec187b222bdaa83f3f924f874ee546e19db
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
             - snapshot: current
-              fact_id: sha256:948d97c14049cfbfc020d50e4c40283708a3ae4c4edbbb71359e4b25e227e3af
+              fact_id: sha256:ac421b4bba690c0a2d5d432e4e4a8104756d84b317fad8aaf9ab66b422053d06
+            - snapshot: current
+              fact_id: sha256:b42414f77e5e34cb8f96b9bc9e5a7ec187b222bdaa83f3f924f874ee546e19db
         - id: check-3
           contract:
             snapshot: current
@@ -230,11 +616,13 @@ results:
             id: B2
           subject: current
           verdict: consistent
-          explanation: Под блокировкой saveReview ищет review_id среди опубликованных
-            записей и квитанций вытесненных результатов. Совпадающие модуль и
-            content_digest возвращают прежний идентификатор без повторной
-            публикации. При несовпадении код сообщает о коллизии.
+          explanation: Под блокировкой saveReview возвращает идентификатор известного
+            результата с совпадающим digest. Прежний слот остаётся исходным, а
+            несовпадение подписи при том же ID отклоняется. Для вытесненных
+            записей используются сохранённые квитанции.
           evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
             - snapshot: current
               fact_id: sha256:a5d89b8fde864581da2748856f66035316d982a2eadd26f3706a039c594161d8
         - id: check-4
@@ -245,14 +633,15 @@ results:
             id: B3
           subject: current
           verdict: consistent
-          explanation: Чтение рабочего состояния выбирает *.analysis.yaml.
-            validateHistoryFile требует module_reviews v3, проверяет ожидаемое
-            имя, проект, модуль и соответствие ключа результата виду анализа.
-            GitReviewArchive извлекает те же файлы из дерева указанной ревизии и
-            использует тот же валидатор.
+          explanation: published-reader читает модульные файлы анализа текущего формата,
+            проверяет стабильность поколения публикации и восстанавливает
+            исходные снимки. GitReviewArchive читает соответствующие файлы из
+            выбранного коммита.
           evidence:
             - snapshot: current
-              fact_id: sha256:a5d89b8fde864581da2748856f66035316d982a2eadd26f3706a039c594161d8
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
+            - snapshot: current
+              fact_id: sha256:4bc7ce17d8ea7242299f7c8ff5833685f2839f71e4c656b3cccc4a0fa91a51d3
             - snapshot: current
               fact_id: sha256:d398aefbc9043345630410d365833559f584ea8b0010bd9d086eb0ca0999769c
         - id: check-5
@@ -263,11 +652,12 @@ results:
             id: I1
           subject: current
           verdict: consistent
-          explanation: saveReview группирует входящие записи по slotKey и удаляет из
-            текущей публикации прежнюю запись только заменяемого ключа. Файл
-            модуля хранит results с единственным свойством для каждого
-            присутствующего вида. При чтении ключ сверяется с reviewSlot.
+          explanation: При новом импорте слот определяется модулем и видом. saveReview
+            заменяет прошлую запись этого слота, а публикация выводит по одному
+            значению в results для каждого вида.
           evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
             - snapshot: current
               fact_id: sha256:a5d89b8fde864581da2748856f66035316d982a2eadd26f3706a039c594161d8
         - id: check-6
@@ -278,12 +668,13 @@ results:
             id: I2
           subject: current
           verdict: consistent
-          explanation: Сама публикация записывает текущее значение каждого вида. После
-            вытеснения в служебной квитанции остаются идентификатор, отпечатки и
-            порядок регистрации. Содержимое прежней зафиксированной публикации
-            GitReviewArchive получает по SHA через ls-tree и cat-file из
-            выбранного коммита.
+          explanation: GitReviewArchive загружает work/*.analysis.yaml непосредственно из
+            дерева указанной ревизии. Новая публикация обновляет текущий файл
+            модуля, а версия предыдущей публикации доступна из коммита, который
+            её содержал.
           evidence:
+            - snapshot: current
+              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
             - snapshot: current
               fact_id: sha256:a5d89b8fde864581da2748856f66035316d982a2eadd26f3706a039c594161d8
             - snapshot: current
@@ -292,10 +683,10 @@ results:
       assessment:
         current:
           verdict: consistent
-          summary: Модуль формирует и проверяет входы выбранного анализа, публикует по
-            одному результату каждого вида для модуля и определяет актуальность
-            по снимкам. Исторические публикации читает из дерева выбранной
-            ревизии Git.
+          summary: Область проверки фиксируется в экспорте и проверяется при сохранении.
+            Повторный импорт не заменяет запись с тем же содержимым.
+            Типизированные попытки публикуются по одному результату каждого вида
+            на модуль, а архив читает файлы выбранной ревизии.
         change:
           verdict: not_applicable
           summary: Первый анализ без базового снимка.
@@ -304,8 +695,8 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-c84829e198563c6a7325850cda902b211e468a58797a7c5a5cc58046ce0d83e4
-          digest: sha256:f1ce79fb43cb446eeed06ff7117e321d18a57b2e050a03dada2c137701cb86cf
+          id: working-1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+          digest: sha256:feee67c4afe25e85433c34175139ae673ddd876bf15dbafadcb0ee591f29d7aa
       module:
         id: archiview-module-review
         baseline_path: null
@@ -369,20 +760,20 @@ results:
       context: {}
       analysis_type: implementation
       source_snapshot:
-        id: working-c84829e198563c6a7325850cda902b211e468a58797a7c5a5cc58046ce0d83e4
-        digest: sha256:c84829e198563c6a7325850cda902b211e468a58797a7c5a5cc58046ce0d83e4
-      source_head: 6fe16e3a4f9d9da78e2f8154cd44160b38fa0f87
-      source_captured_at: 2026-11-27T06:40:56.638Z
+        id: working-1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+        digest: sha256:1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+      source_head: d76361933610679aa64c83b8c738461c13e094b3
+      source_captured_at: 2026-11-27T09:38:19.025Z
       review_scope: self
       model:
-        provider: OpenAI
-        id: GPT-6 Codex
-      prompt_digest: sha256:d924db9b954b434b3a2065400d80dcee9ceb88b3fc894c9269bf9b0bc9e1db7c
+        provider: openai
+        id: gpt-6.2-sol
+      prompt_digest: sha256:30893bc5ca9d9e02e4c9f5f147ac6df80e46fe30344f0b61e07c32ac0bae87e8
     baseline: null
     current:
       schema_version: 2
-      id: working-c84829e198563c6a7325850cda902b211e468a58797a7c5a5cc58046ce0d83e4
-      digest: sha256:f1ce79fb43cb446eeed06ff7117e321d18a57b2e050a03dada2c137701cb86cf
+      id: working-1529a339ca4c68454029eca4bdf640ea13854309fecc8575cf15ef655c5b0b80
+      digest: sha256:feee67c4afe25e85433c34175139ae673ddd876bf15dbafadcb0ee591f29d7aa
       kind: working
       complete: true
       modules:
@@ -439,7 +830,7 @@ results:
               hash: 4a474cf8979bdcfe57ac0144ae8f28419e5d470b
               mode: "100644"
             - path: analyse/module-review/analysis-scope.ts
-              hash: 7ce144e9c68b3d6707e008743a676c809d556f24
+              hash: 514974aaefb45f5f65c005c68a28c2908aceb25c
               mode: "100644"
             - path: analyse/module-review/analysis-timeline.ts
               hash: ca895515d18ba093870cc2ab3d825de1a8ad12df
@@ -487,7 +878,7 @@ results:
               hash: fa08772519cb543de19da2ab76238b67cdb6b5ae
               mode: "100644"
             - path: analyse/module-review/review-input.ts
-              hash: aa89cd5e663effcb0bec24a7c684af332ff97f57
+              hash: 8c95144906641f7ef21722c3d30816aeeaf86f33
               mode: "100644"
             - path: analyse/module-review/review-state.ts
               hash: 444435fcf7b1131465fc53c00d5ddbd4d204ab41
@@ -502,7 +893,7 @@ results:
               hash: 430c87eca8c2d36ac666742820016d996513e7a1
               mode: "100644"
           sourceFiles: 21
-          fingerprint: sha256:faa5ee2af2d02678c7ab474904afc40ce64328fd33a2f2530ecc4b849d6f1d78
+          fingerprint: sha256:ae24a5c466f361b9571185f0146a622c1f178f1955e5b39553c0397d949661f3
       facts:
         - id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
           kind: file
@@ -531,11 +922,11 @@ results:
             invariants:
               I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не более одного результата.
               I2: История опубликованных результатов анализа хранится в Git.
-        - id: sha256:948d97c14049cfbfc020d50e4c40283708a3ae4c4edbbb71359e4b25e227e3af
+        - id: sha256:ac421b4bba690c0a2d5d432e4e4a8104756d84b317fad8aaf9ab66b422053d06
           kind: file
           path: analyse/module-review/analysis-scope.ts
           start_line: 1
-          end_line: 105
+          end_line: 120
           text: >
             import { normalizeAnalysisType, type AnalysisType, type
             ReviewManifest, type ReviewReport } from
@@ -543,6 +934,9 @@ results:
 
             import type { Snapshot, SnapshotData, SnapshotModule } from
             "../../framework/snapshots/types.js";
+
+            import { declaredComposition } from
+            "../../framework/contracts/types.js";
 
             import { snapshotDigest } from
             "../../framework/snapshots/identity.js";
@@ -559,6 +953,24 @@ results:
             export const analysisInstructions = { composition:
             composition.instructions, implementation:
             implementation.instructions };
+
+
+            export function applicableAnalysisTypes(module: SnapshotModule,
+            hasChildren: boolean): AnalysisType[] {
+              switch (declaredComposition(module.document.contract)) {
+                case "aggregator": return ["composition"];
+                case "compositor": return ["composition", "implementation"];
+                default: return hasChildren ? ["composition", "implementation"] : ["implementation"];
+              }
+            }
+
+
+            export function analysisApplicabilityError(type: AnalysisType,
+            snapshot: SnapshotData, own: SnapshotModule) {
+              const hasChildren = type === "composition" && analysisModules(type, snapshot, own).length > 1;
+              if (applicableAnalysisTypes(own, hasChildren).includes(type)) return;
+              return type === "implementation" ? "У агрегатора нет анализа реализации." : "Анализ композиции требует дочерних модулей.";
+            }
 
 
             export function analysisModules(type: AnalysisType, snapshot:
@@ -3169,11 +3581,11 @@ results:
               for (const id of byId.keys()) visit(id);
               return entries;
             }
-        - id: sha256:1ae9748f642f9b7328f1e66d61a9a54ac2de89e082e913913c92a2cd86f8274b
+        - id: sha256:b288b1a5c096e748e58690085b60826ed49f9068cd2b65e8d0f6748d8ae0af3c
           kind: file
           path: analyse/module-review/review-input.ts
           start_line: 1
-          end_line: 132
+          end_line: 135
           text: >
             import type { SnapshotData, ScopedSnapshot, Snapshot } from
             "../../framework/snapshots/types.js";
@@ -3191,6 +3603,11 @@ results:
 
             import { analysisInstructions, analysisSnapshot } from
             "./analysis-scope.js";
+
+            import { aggregatorInstructions } from "../composition/analysis.js";
+
+            import { declaredComposition } from
+            "../../framework/contracts/types.js";
 
             import { createStructuralReview } from "./bundle.js";
 
@@ -3313,7 +3730,8 @@ results:
                 bundle.manifest.source_snapshot = { id: snapshotId, digest: snapshotDigest };
                 bundle.manifest.source_head = sourceHead;
                 bundle.manifest.source_captured_at = capturedAt;
-                bundle.manifest.instructions = analysisInstructions[type];
+                bundle.manifest.instructions = type === "composition" && declaredComposition(afterModule?.document.contract) === "aggregator"
+                  ? aggregatorInstructions : analysisInstructions[type];
                 bundle.report.analysis.analyzer.name = "archiview-" + type;
                 bundle.manifest.analyzer = structuredClone(bundle.report.analysis.analyzer);
               }
@@ -3922,391 +4340,11 @@ results:
       observations:
         archiview-module-review:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 430
+          revision: 433
           composition: 4
-          implementation: 49
-      scope_digest: sha256:85efa1e426b7b082cef541a5484f726be1c80970fc1d2a19b1070dbfa19a4d65
-    input_digest: sha256:4cb30b439a8bbdefaa0f59c69ab5344f492e6bf99fe0472dd347445d652f939d
-    result_digest: sha256:7f90aa5cb8a00959ecff1e2413396ffd89dc00c8b89e524af2b904b7fbfa2442
-    content_digest: sha256:1371cfdef42fb9b9ef0b80c38668b13c1360eb7bb8eed173ea3cccd4d542d398
-    registration_order: 1085
-  composition:
-    schema_version: 2
-    kind: review
-    module_id: archiview-module-review
-    project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-656966e3-cdab-4def-9048-ec84f6688a0a
-    check_hash: 30853520b9d23619412168c31b76b8ef666ba052f67edee38f6339710e75a5f0
-    check_manifest:
-      domain: archiview/module-check/v1
-      project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-      module_id: archiview-module-review
-      baseline: null
-      current:
-        exists: true
-        directory: analyse/module-review
-        self_digest: sha256:3d5af3d96d0531401b9035d8e2d18d3b81fc10bdcac73a4f7dd32de42d36d07c
-        subtree_digest: sha256:d3384f1f1351a6199655138b52d9536319121f8f0d68682d10488c46eff1fed9
-      analyzer:
-        name: archiview-structure
-        version: 1.1.0
-        config_digest: sha256:d4208fd53122193eb2daea0c208071c378c8d7635a8b73431fec88a63f5cd518
-    analysis_kind: semantic
-    format: native-v2
-    inputs:
-      schema_version: 1
-      scope: self
-      contract_scope: own
-      current:
-        exists: true
-        state:
-          normalization: archiview/module-state/v1
-          module_id: archiview-module-review
-          directory: analyse/module-review
-          own_files: []
-          contract:
-            id: archiview-module-review
-            kind: module
-            purpose: Готовить входные данные проверки модуля, сохранять проверенные отчёты и
-              показывать актуальность результатов относительно выбранных
-              снимков.
-            boundaries:
-              B1: Содержательная проверка относится к модулю и входным данным, указанным в её
-                манифесте.
-              B2: Повторный импорт того же результата сохраняет исходную запись проверки.
-              B3: Опубликованные результаты анализа доступны из файлов модуля текущего формата
-                для выбранного состояния проекта.
-            invariants:
-              I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не
-                более одного результата.
-              I2: История опубликованных результатов анализа хранится в Git.
-          children: []
-        complete: true
-        dependencies: []
-        dependency_coverage:
-          status: complete
-          potential_influence: []
-      baseline: null
-      baseline_identity: null
-      current_digest: sha256:1bd16a334f9ce2fce5e2c2d4f1caeb3b05a3433f467d38f5d8b9bb5b0d8d7752
-      change_digest: sha256:43eda7d498bb56dcb5ac9eb5a7304aaf2cca873a3a9bd77f508482e35f0783f3
-    report:
-      schema_version: 1
-      id: review-656966e3-cdab-4def-9048-ec84f6688a0a
-      module:
-        id: archiview-module-review
-        baseline_path: null
-        current_path: analyse/module-review
-      comparison:
-        baseline: null
-        current:
-          id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-          digest: sha256:32c91ced6be2e1b89b748982a69e1cc22d4fc55b1eab95ff8408c2283616b51e
-      analysis:
-        created_at: 2026-11-27T06:38:57.466Z
-        analyzer:
-          name: archiview-composition
-          version: "1"
-          config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:29f0d51a96c15887b7dfd3dade7904466a034922c180a80ac9817c871298e054
-        scope: module
-        coverage:
-          status: complete
-          limitations: []
-        model:
-          provider: OpenAI
-          id: GPT-6 Codex
-        prompt_digest: sha256:591d68c64a739aa53660b880e7160f62b915ea7c995a0e279914e8840fa8b96a
-      observed:
-        baseline: null
-        current:
-          summary: Module review — лист. В сохранённой области композиции представлен
-            только его собственный контракт. Согласованность распределения
-            работы между детьми здесь неприменима.
-          responsibilities: []
-      checks:
-        - id: check-1
-          contract:
-            snapshot: current
-            module_id: archiview-module-review
-            section: purpose
-            id: purpose
-          subject: current
-          verdict: not_applicable
-          explanation: Подготовка входов, хранение и определение актуальности закреплены
-            за самим модулем. Экспорт содержит только его контракт.
-          evidence:
-            - snapshot: current
-              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
-        - id: check-2
-          contract:
-            snapshot: current
-            module_id: archiview-module-review
-            section: boundaries
-            id: B1
-          subject: current
-          verdict: not_applicable
-          explanation: Привязку проверки к манифесту устанавливает собственный контракт.
-            Непосредственные дети, между которыми можно было бы распределить эту
-            границу, отсутствуют.
-          evidence:
-            - snapshot: current
-              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
-        - id: check-3
-          contract:
-            snapshot: current
-            module_id: archiview-module-review
-            section: boundaries
-            id: B2
-          subject: current
-          verdict: not_applicable
-          explanation: Идемпотентность повторного импорта закреплена за листом. В срезе
-            нет отдельного контракта ребёнка, который должен был бы её
-            обеспечить.
-          evidence:
-            - snapshot: current
-              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
-        - id: check-4
-          contract:
-            snapshot: current
-            module_id: archiview-module-review
-            section: boundaries
-            id: B3
-          subject: current
-          verdict: not_applicable
-          explanation: Доступ к актуальным файлам публикации обещает сам лист.
-            Согласовывать формат или чтение с контрактами детей не требуется.
-          evidence:
-            - snapshot: current
-              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
-        - id: check-5
-          contract:
-            snapshot: current
-            module_id: archiview-module-review
-            section: invariants
-            id: I1
-          subject: current
-          verdict: not_applicable
-          explanation: Ограничение одной записи на модуль и вид относится к самому листу.
-            Между контрактами детей этот инвариант не распределён.
-          evidence:
-            - snapshot: current
-              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
-        - id: check-6
-          contract:
-            snapshot: current
-            module_id: archiview-module-review
-            section: invariants
-            id: I2
-          subject: current
-          verdict: not_applicable
-          explanation: Хранение истории в Git указано в собственном контракте. У модуля
-            нет непосредственных детей, чтобы проверить распределение этой
-            обязанности.
-          evidence:
-            - snapshot: current
-              fact_id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
-      findings: []
-      assessment:
-        current:
-          verdict: not_applicable
-          summary: Module review — лист. В сохранённой области композиции представлен
-            только его собственный контракт. Согласованность распределения
-            работы между детьми здесь неприменима.
-        change:
-          verdict: not_applicable
-          summary: Первый анализ без базового снимка.
-      extensions:
-        archiview.composition: []
-    manifest:
-      schema_version: 1
-      comparison:
-        baseline: null
-        current:
-          id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-          digest: sha256:32c91ced6be2e1b89b748982a69e1cc22d4fc55b1eab95ff8408c2283616b51e
-      module:
-        id: archiview-module-review
-        baseline_path: null
-        current_path: analyse/module-review
-      analyzer:
-        name: archiview-composition
-        version: "1"
-        config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-      scope: module
-      clause_format: purpose
-      contract_scope: own
-      contracts:
-        baseline: []
-        current:
-          - reference:
-              snapshot: current
-              module_id: archiview-module-review
-              section: purpose
-              id: purpose
-            text: Готовить входные данные проверки модуля, сохранять проверенные отчёты и
-              показывать актуальность результатов относительно выбранных
-              снимков.
-          - reference:
-              snapshot: current
-              module_id: archiview-module-review
-              section: boundaries
-              id: B1
-            text: Содержательная проверка относится к модулю и входным данным, указанным в
-              её манифесте.
-          - reference:
-              snapshot: current
-              module_id: archiview-module-review
-              section: boundaries
-              id: B2
-            text: Повторный импорт того же результата сохраняет исходную запись проверки.
-          - reference:
-              snapshot: current
-              module_id: archiview-module-review
-              section: boundaries
-              id: B3
-            text: Опубликованные результаты анализа доступны из файлов модуля текущего
-              формата для выбранного состояния проекта.
-          - reference:
-              snapshot: current
-              module_id: archiview-module-review
-              section: invariants
-              id: I1
-            text: Для каждой пары модуля и вида анализа в рабочей публикации допускается не
-              более одного результата.
-          - reference:
-              snapshot: current
-              module_id: archiview-module-review
-              section: invariants
-              id: I2
-            text: История опубликованных результатов анализа хранится в Git.
-      instructions: 'Проверь композицию по собственному контракту и контрактам
-        непосредственных детей. Разбери детей по их роли относительно обещания
-        родителя. Для непосредственных исполнителей проверь совместимость их
-        контрактов между собой и способность вместе выполнить обещание родителя.
-        Для утилит (Pure Fabrication) укажи потребителя и задачу, проверь
-        достаточность и границы обязанностей. Для листа объясни неприменимость
-        композиции. Выводы и замечания обоснуй сохранёнными контрактами. Заполни
-        report.extensions["archiview.composition"] для каждого непосредственного
-        ребёнка из экспорта: moduleId, role (executor или utility), task
-        (задача), assessment (результат сравнения). Для утилиты добавь consumers
-        со списком потребителей; если по контрактам потребитель не установлен,
-        укажи это в assessment и оставь пустой список. Для листа используй
-        пустой массив. Код, контракты предков и более глубоких потомков в эту
-        проверку не входят.'
-      context: {}
-      analysis_type: composition
-      source_snapshot:
-        id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-        digest: sha256:70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-      source_head: 6fe16e3a4f9d9da78e2f8154cd44160b38fa0f87
-      source_captured_at: 2026-11-27T06:38:57.450Z
-      review_scope: self
-      model:
-        provider: OpenAI
-        id: GPT-6 Codex
-      prompt_digest: sha256:591d68c64a739aa53660b880e7160f62b915ea7c995a0e279914e8840fa8b96a
-    baseline: null
-    current:
-      schema_version: 2
-      id: working-70aa8fb575b74e997e0522ac6e01cc7c5dd337fa1d6c52670e412fd165511c1a
-      digest: sha256:32c91ced6be2e1b89b748982a69e1cc22d4fc55b1eab95ff8408c2283616b51e
-      kind: working
-      complete: true
-      modules:
-        - directory: analyse/module-review
-          document:
-            state: documented
-            text: >
-              schema_version: 1
-
-              id: archiview-module-review
-
-              title: Module review
-
-              kind: module
-
-              extensions:
-                archiview.roles: [service]
-              purpose: Готовить входные данные проверки модуля, сохранять
-              проверенные отчёты и показывать актуальность результатов
-              относительно выбранных снимков.
-
-              boundaries:
-                B1: Содержательная проверка относится к модулю и входным данным, указанным в её манифесте.
-                B2: Повторный импорт того же результата сохраняет исходную запись проверки.
-                B3: Опубликованные результаты анализа доступны из файлов модуля текущего формата для выбранного состояния проекта.
-              invariants:
-                I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не более одного результата.
-                I2: История опубликованных результатов анализа хранится в Git.
-            format: yaml
-            contract:
-              schema_version: 1
-              id: archiview-module-review
-              title: Module review
-              kind: module
-              extensions:
-                archiview.roles:
-                  - service
-              purpose: Готовить входные данные проверки модуля, сохранять проверенные отчёты и
-                показывать актуальность результатов относительно выбранных
-                снимков.
-              boundaries:
-                B1: Содержательная проверка относится к модулю и входным данным, указанным в её
-                  манифесте.
-                B2: Повторный импорт того же результата сохраняет исходную запись проверки.
-                B3: Опубликованные результаты анализа доступны из файлов модуля текущего формата
-                  для выбранного состояния проекта.
-              invariants:
-                I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не
-                  более одного результата.
-                I2: История опубликованных результатов анализа хранится в Git.
-          documentPath: .archiview/modules/archiview-module-review.yaml
-          files:
-            - path: .archiview/modules/archiview-module-review.yaml
-              hash: 4a474cf8979bdcfe57ac0144ae8f28419e5d470b
-              mode: "100644"
-          sourceFiles: 0
-          fingerprint: sha256:29a16d1cd3fab1d44cc1614773b053919df6aaec1d8200f668b66f1ca38af187
-      facts:
-        - kind: file
-          path: .archiview/modules/archiview-module-review.yaml
-          start_line: 1
-          end_line: 15
-          text: >
-            schema_version: 1
-
-            id: archiview-module-review
-
-            title: Module review
-
-            kind: module
-
-            extensions:
-              archiview.roles: [service]
-            purpose: Готовить входные данные проверки модуля, сохранять
-            проверенные отчёты и показывать актуальность результатов
-            относительно выбранных снимков.
-
-            boundaries:
-              B1: Содержательная проверка относится к модулю и входным данным, указанным в её манифесте.
-              B2: Повторный импорт того же результата сохраняет исходную запись проверки.
-              B3: Опубликованные результаты анализа доступны из файлов модуля текущего формата для выбранного состояния проекта.
-            invariants:
-              I1: Для каждой пары модуля и вида анализа в рабочей публикации допускается не более одного результата.
-              I2: История опубликованных результатов анализа хранится в Git.
-          id: sha256:f94c46e1f82030d3b692b95f22d902aaed31ee8e58aa6a2127d8e8e3badf4049
-      diagnostics: []
-      evidenceLimitations: []
-      scoped: true
-      observations:
-        archiview-module-review:
-          lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 430
-          composition: 4
-          implementation: 49
-      scope_digest: sha256:996ce14647a25399cb6c60f94e7f45de58b4240fcae9c23e669420ac7bace85c
-    input_digest: sha256:88fdda0dbcc67ce955b93d52b2f6e542b37d823d9cb66fbb692a55e9ab702fa5
-    result_digest: sha256:aa4df13e49849c244c7db9fd95b04af3b085c04b224200f9d5d19c0d5051b1a2
-    content_digest: sha256:1ec3f027d69ab5b9078758b0b78497d750f07fd4d7c0c91eaf9b4716be72fd39
-    registration_order: 1086
+          implementation: 52
+      scope_digest: sha256:04f9af8a56f7f7d44ab406819de85f8bed3897d29aab0bc2ce991f6ac121e124
+    input_digest: sha256:410c3642bb3ba453e8e2e343a15aaca8a4158d8ae59da67a298142cd6419e992
+    result_digest: sha256:e1ddfbca9cc2ad980196392749d0994687fac917ca812fb7aa66a21e33341c12
+    content_digest: sha256:bc1209684b813f430a2882f511fcc6f90c64a9a0ce5c5e3856e31bbe076023f3
+    registration_order: 1111

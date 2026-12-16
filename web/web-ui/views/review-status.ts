@@ -1,13 +1,15 @@
-import type { Freshness, Coverage, Reason, ReviewBundle } from "../view-model/types.js";
+import { analysisTypes } from "../../../framework/ai-report/types.js";
+import type { Freshness, Coverage, ModuleSummary, Reason, ReviewBundle } from "../view-model/types.js";
 
 /** Поддерево добавляет сигнал только свёрнутой строке; карточка показывает собственный анализ. */
 export function moduleAnalysisStatus(module: {
-  analyses?: import("../view-model/types.js").ModuleSummary["analyses"];
+  analyses?: ModuleSummary["analyses"];
+  analysisApplicable?: ModuleSummary["analysisApplicable"];
   descendantsNeedAnalysis?: boolean;
   reviewStatus?: { self?: { current?: Freshness }; subtree?: { current?: Freshness } } | null;
 }, scope: "self" | "subtree" = "self") {
   if (module.analyses) {
-    if (!module.analyses.composition || !module.analyses.implementation) return "Требует анализа";
+    if ((module.analysisApplicable ?? analysisTypes).some(type => !module.analyses?.[type])) return "Требует анализа";
     return scope === "subtree" && module.descendantsNeedAnalysis ? "Вложенные модули требуют анализа" : null;
   }
   if (module.reviewStatus === undefined) return null;

@@ -1,5 +1,6 @@
 import { normalizeAnalysisType, type AnalysisType, type ReviewManifest, type ReviewReport } from "../../framework/ai-report/types.js";
 import type { Snapshot, SnapshotData, SnapshotModule } from "../../framework/snapshots/types.js";
+import { declaredComposition } from "../../framework/contracts/types.js";
 import { snapshotDigest } from "../../framework/snapshots/identity.js";
 import { digest } from "../../framework/serialization/digest.js";
 import * as composition from "../composition/analysis.js";
@@ -7,6 +8,20 @@ import * as implementation from "../implementation/analysis.js";
 import { directChildContracts } from "./module-state.js";
 
 export const analysisInstructions = { composition: composition.instructions, implementation: implementation.instructions };
+
+export function applicableAnalysisTypes(module: SnapshotModule, hasChildren: boolean): AnalysisType[] {
+  switch (declaredComposition(module.document.contract)) {
+    case "aggregator": return ["composition"];
+    case "compositor": return ["composition", "implementation"];
+    default: return hasChildren ? ["composition", "implementation"] : ["implementation"];
+  }
+}
+
+export function analysisApplicabilityError(type: AnalysisType, snapshot: SnapshotData, own: SnapshotModule) {
+  const hasChildren = type === "composition" && analysisModules(type, snapshot, own).length > 1;
+  if (applicableAnalysisTypes(own, hasChildren).includes(type)) return;
+  return type === "implementation" ? "У агрегатора нет анализа реализации." : "Анализ композиции требует дочерних модулей.";
+}
 
 export function analysisModules(type: AnalysisType, snapshot: SnapshotData, own: SnapshotModule) {
   if (type === "implementation") return [own];

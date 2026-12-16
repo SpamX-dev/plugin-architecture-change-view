@@ -44,8 +44,8 @@ export async function turnHook(kind: string, event: HookEvent, requestedRoot?: s
         additionalContext:"ArchiView. Перед финальным ответом следуй скиллу module-boundaries. " + instruction}};
     }
 
-    const {checks, relations} = await app.turns.current();
-    const remaining = checks.some(check => check.status === "pending" || check.status === "reviewed");
+    const {checks, compositionIssues, relations} = await app.turns.current();
+    const remaining = compositionIssues.length || checks.some(check => check.status === "pending" || check.status === "reviewed");
     let relationProblem: string | undefined;
     if (relations.status === "unindexed") relationProblem = "Требуется построить актуальный граф связей.";
     if (relations.status === "pending") relationProblem = "Требуется разобрать актуальный граф связей.";
@@ -54,10 +54,11 @@ export async function turnHook(kind: string, event: HookEvent, requestedRoot?: s
       return {decision:"block", reason:"ArchiView обнаружил незавершённые проверки. " +
         (relationProblem ? relationProblem + " " : "") + instruction};
     }
-    if (!checks.length && !relationProblem) return {};
+    if (!checks.length && !compositionIssues.length && !relationProblem) return {};
 
     const statuses = {pending:"требуется анализ", reviewed:"остались открытые замечания", unavailable:"проверка недоступна"};
     const warnings = checks.map(check => check.moduleId + "/" + check.type + " — " + (check.message ?? statuses[check.status]));
+    for (const issue of compositionIssues) warnings.push(issue.moduleId + "/composition — " + issue.summary);
     if (relationProblem) warnings.push(relationProblem);
     return {systemMessage:"ArchiView. Остались проверки:\n" + warnings.join("\n")};
   } finally { app.close(); }

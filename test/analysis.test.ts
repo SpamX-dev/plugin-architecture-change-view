@@ -78,8 +78,10 @@ async function completeCurrentReview(root: string, id: string, finding = false) 
   result.report.analysis.coverage = {status:"complete", limitations:[]};
   const type = input.manifest.analysis_type;
   if (type === "composition" || type === "grasp") {
+    const aggregator = input.current.modules.find(module => module.document.contract?.id === input.module_id)?.document.contract?.extensions?.["archiview.composition"] === "aggregator";
     result.report.extensions = {["archiview." + type]: input.current.modules.filter(module => module.document.contract?.id !== input.module_id)
-      .map(module => ({moduleId:module.document.contract!.id, role:"utility", task:"Fixture", assessment:"Fixture", consumers:[input.module_id]}))};
+      .map(module => ({moduleId:module.document.contract!.id, role:aggregator ? "executor" : "utility", task:"Fixture", assessment:"Fixture",
+        ...(aggregator ? {} : {consumers:[input.module_id]})}))};
   }
   const evidence = [{snapshot:"current" as const, fact_id:input.current.facts[0].id}];
   for (const clause of result.report.checks) Object.assign(clause, {verdict:"consistent", explanation:"Fixture", evidence});
@@ -161,9 +163,46 @@ test("legacy composition requests complete and display without changing their sa
   }]);
   assert.equal((await app.reports.readReviews()).find(entry => entry.review_id === input.review_id)?.manifest.analysis_type, "grasp");
   const fromApi = await fetch(app.url + "/api/analysis", {method:"POST",
-    headers:{"content-type":"application/json"}, body:JSON.stringify({view:view.id, path:"child", analysisType:"grasp"})});
+    headers:{"content-type":"application/json"}, body:JSON.stringify({view:view.id, path:".", analysisType:"grasp"})});
   assert.equal(fromApi.status, 201);
   assert.equal((await fromApi.json()).analysisType, "composition");
+});
+
+test("analyses follow composition kind and report own code in an aggregator", async t => {
+  const root = await repositoryFixture(t);
+  await mkdir(path.join(root, "child/member"));
+  await writeFile(path.join(root, "child/member/index.js"), "export const member = true;\n");
+  await writeModuleTree(root, {root:".", child:"child", member:"child/member"});
+  for (const [owner, composition] of [["root", "compositor"], ["child", "aggregator"]] as const) {
+    const file = path.join(root, ".archiview/modules", owner + ".yaml");
+    const contract = parse(await readFile(file, "utf8"));
+    await writeFile(file, stringify({...contract, extensions:{...contract.extensions, "archiview.composition":composition}}));
+  }
+  await writeFile(path.join(root, ".archiview/modules/member.yaml"), contractYaml("member"));
+  commitTestFiles(root);
+  const app = await createArchiViewSession({root});
+  t.after(() => app.close());
+  const list = await app.turns.current();
+  assert.deepEqual(list.checks.map(({moduleId, type}) => [moduleId,type]), [
+    ["root","composition"], ["root","implementation"], ["child","composition"], ["member","implementation"],
+  ]);
+  assert.deepEqual(list.compositionIssues.map(({moduleId, files}) => ({moduleId,files})), [
+    {moduleId:"child", files:["child/code.js"]},
+  ]);
+  const view = await app.getComparison();
+  const detail = await app.getModule({view:view.id, path:"child", analysis:false});
+  assert.deepEqual(view.modules.find(module => module.key === "child")?.analysisApplicable, ["composition"]);
+  assert.deepEqual(detail.analysisApplicable, ["composition"]);
+  assert.deepEqual(detail.compositionIssues?.[0].files, ["child/code.js"]);
+  await assert.rejects(app.prepareAnalysis({view:view.id, path:"child", analysisType:"implementation"}), /нет анализа реализации/);
+  await assert.rejects(app.turns.prepareCurrent("member", "composition"), /требует дочерних модулей/);
+  const request = await app.turns.prepareCurrent("child", "composition");
+  assert.match(request.prompt, /role \(executor для участника агрегатора/);
+  await completeCurrentReview(root, request.id);
+  await app.analysis.complete(request.id);
+  assert.equal((await app.turns.current()).compositionIssues.length, 1);
+  await rm(path.join(root, "child/code.js"));
+  assert.deepEqual((await app.turns.current()).compositionIssues, []);
 });
 
 test("current reviews select by typed freshness after commits, reparenting and deletion", async t => {
@@ -189,24 +228,24 @@ test("current reviews select by typed freshness after commits, reparenting and d
       await app.analysis.complete(request.id);
     }
   };
-  assert.equal((await selected()).length, 6, "clean Git tree without reports still needs analysis");
+  assert.equal((await selected()).length, 4, "clean Git tree without reports still needs applicable analyses");
   await finishPending();
   assert.deepEqual(await selected(), []);
 
   await writeFile(path.join(root,".archiview/modules/child.yaml"),contractYaml("child","Changed contract"));
   commitTestFiles(root);
-  assert.deepEqual(await selected(), ["child/composition", "child/implementation", "root/composition"]);
+  assert.deepEqual(await selected(), ["child/implementation", "root/composition"]);
   await finishPending();
 
   await rename(path.join(root,"child"),path.join(root,"other/child"));
   await writeModuleTree(root, {...tree, child:"other/child"});
-  assert.deepEqual(await selected(), ["child/composition", "child/implementation", "other/composition", "root/composition"]);
+  assert.deepEqual(await selected(), ["child/implementation", "other/composition", "root/composition"]);
   await finishPending();
 
   await rm(path.join(root,"other/child"),{recursive:true});
   await rm(path.join(root,".archiview/modules/child.yaml"));
   await writeModuleTree(root, {root:".",other:"other"});
-  assert.deepEqual(await selected(), ["other/composition"]);
+  assert.deepEqual(await selected(), []);
 });
 
 test("Git views read the selected commit's module reports and decisions independently of live storage", async t => {
@@ -298,7 +337,7 @@ test("tree, module and current checks share one Git history traversal past the s
   assert.equal(new Set(reads.mock.calls.map(call => call.arguments[0])).size, 6);
   assert.equal(reads.mock.callCount(), 6);
   const {checks} = await app.turns.current();
-  assert.deepEqual(checks.map(check => [check.moduleId, check.type]), [["root", "implementation"], ["child", "composition"]]);
+  assert.deepEqual(checks.map(check => [check.moduleId, check.type]), [["root", "implementation"]]);
   assert.equal(reads.mock.callCount(), 6);
 });
 
@@ -325,7 +364,7 @@ test("Stop and the CLI share module and relation review work without opening rev
   await assert.rejects(stat(path.join(localState,"analysis")), {code:"ENOENT"});
   const list = () => run("--review-current");
   const pending = await list();
-  assert.equal(pending.checks.length, 4);
+  assert.equal(pending.checks.length, 3);
   assert.equal(pending.relations.status, "unindexed");
   const legacy = await run("--review-turn", "a".repeat(64), "--wait", "60");
   assert.deepEqual(legacy.checks, pending.checks);

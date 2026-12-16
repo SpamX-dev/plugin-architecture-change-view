@@ -274,8 +274,8 @@ results:
     kind: review
     module_id: archiview-composition
     project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
-    review_id: review-75c13307-5c8c-4889-a9d1-08a9647de674
-    check_hash: 4bf4dcf242e347cf7b2ca1491f46003b7ed15d20621d9aba282bb5dc41b627af
+    review_id: review-191fffc1-5ff9-4149-ac7c-32b2584d87c5
+    check_hash: 72357fab128d5ffd3dff22c437ac75bd4c1150d7609029990cc2196a82a58135
     check_manifest:
       domain: archiview/module-check/v1
       project_id: sha256:d0af59f402ccfdd31bd993b09d5a46eb163c0f359a3387eb064c612c7dea1f15
@@ -284,8 +284,8 @@ results:
       current:
         exists: true
         directory: analyse/composition
-        self_digest: sha256:2aa2fb358ac47dbdfd06f088cfdbfc44c0376ef5c7b88f85661f99d2eab5f77e
-        subtree_digest: sha256:6c5c17c5d682e632eab392f9810683bfd9285561d7737add3de1821ec64b63bb
+        self_digest: sha256:c2a032691d65dd64444d4f03e4b474f4c0b59e4eb2802b868aec0bb0c500be3b
+        subtree_digest: sha256:a6c82e38d49b515d4f58454691bf10edc109652465157f1b51ba54c3c36a5ce5
       analyzer:
         name: archiview-structure
         version: 1.1.0
@@ -304,15 +304,22 @@ results:
           directory: analyse/composition
           own_files:
             - path: analyse/composition/analysis.ts
-              digest: sha256:ede337f88057c0d377f57f737c2610041085c9e4ddd6f3e7911a5203532f78aa
+              digest: sha256:fdde116ee707820ec55a7b2141011ab3ef2a615380d6942cd891b46a0bcef87f
+              normalization: text-lf/v1
+            - path: analyse/composition/visibility.ts
+              digest: sha256:90d167c95d5467d722a8ba7765fb648e9bc2e2a6051895dc2b5f57e8a23d1a30
               normalization: text-lf/v1
           contract:
             id: archiview-composition
             kind: module
             purpose: Определять область и правила проверки согласованности контрактов в
-              композиции модуля.
+              композиции модуля и выявлять нарушения объявленных границ
+              компоновки по прямым связям.
             boundaries:
-              B1: Композиция охватывает выбранный модуль и его непосредственных детей.
+              B1: Проверка согласованности контрактов охватывает выбранный модуль и его
+                непосредственных детей.
+              B2: Проверка границ компоновки использует прямые связи выбранного снимка и
+                подтверждает нарушения местами использования.
             invariants: {}
           children: []
         complete: true
@@ -322,11 +329,11 @@ results:
           potential_influence: []
       baseline: null
       baseline_identity: null
-      current_digest: sha256:bcbdb1f0d8ea1b027213dcfe4954de34744796542a383d30d6473227139ac280
-      change_digest: sha256:73bd24858e201ffd3d7e04f0d8680bbc4d2c15c1f37bd6e18fce0bca73c81b18
+      current_digest: sha256:79cd272d898df443f7e9d8098f57cb70e4ea673c6d77585d40d18ec57af87064
+      change_digest: sha256:35c27bbfc79a7fe35389ddb0343058daac2f26a9763f8d1ebfb028843e7120ce
     report:
       schema_version: 1
-      id: review-75c13307-5c8c-4889-a9d1-08a9647de674
+      id: review-191fffc1-5ff9-4149-ac7c-32b2584d87c5
       module:
         id: archiview-composition
         baseline_path: null
@@ -334,40 +341,66 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-          digest: sha256:05e52cce9e5173d2aac2aaffd304001aee3063015533ca383b8043d017cb8b9e
+          id: working-024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+          digest: sha256:a9e044d769819e2949afbf4807418d5101a222e3629e34bb1ac77165d2dc7411
       analysis:
-        created_at: 2026-11-26T20:43:06.725Z
+        created_at: 2026-12-16T06:53:42.739Z
         analyzer:
           name: archiview-implementation
           version: "1"
           config_digest: sha256:2d7399707362a5db091a5f5d9b49dd0823e8d159c84210b10321e8a88fa5434d
-        input_digest: sha256:9f156e6efa9a1f0689aa5c61c3776f0314d9f2a9c38e1375abf24d844153834c
+        input_digest: sha256:c93797a09c0cb462f225231f2ec29f2f3de41a2e20a4a47c3cfa4ef04af0fec9
         scope: module
         coverage:
           status: complete
           limitations: []
         model:
-          provider: OpenAI
-          id: GPT-6 Codex
-        prompt_digest: sha256:b401a636fb60113364bede77a0007044fb53d6d2edf69af121d6b8787729eea2
+          provider: deepseek
+          id: deepseek-flash
+        prompt_digest: sha256:1d4509bd1f8b7d02ae924d9faacb82254c7f5ca357d57e997559873a17dac93d
       observed:
         baseline: null
         current:
-          summary: Модуль задаёт правила оценки композиции, выбирает непосредственных
-            детей по картированным каталогам и проверяет полный набор оценок
-            участников.
+          summary: Собственный код состоит из analysis.ts и visibility.ts. analysis.ts
+            определяет область непосредственных детей, правила и валидацию
+            оценок композиции, а также диагностику собственного кода агрегатора;
+            visibility.ts по прямым рёбрам выявляет нарушения объявленных границ
+            компоновки с местами использования.
           responsibilities:
-            - text: Определять непосредственных детей выбранного модуля по ближайшему
-                зарегистрированному предку.
+            - text: "Задаёт правила проверки композиции: обычный узел проверяется по
+                собственному контракту и контрактам непосредственных детей с
+                разбором ролей исполнителей и утилит, агрегатор — по общему
+                признаку и составу участников."
               evidence:
                 - snapshot: current
-                  fact_id: sha256:4a99d38367923fe2a8f9976eda5cfd47c62557ecb0d277c02c0e6ce5233799a2
-            - text: Формулировать правила оценки исполнителей и утилит и проверять полноту и
-                поля оценок участников.
+                  fact_id: sha256:fbc6be361508f8df88df18d8db06ceaa4cf503e59a32b50807bce9d544575bc3
+            - text: "Определяет область композиции: относит модуль к ближайшему существующему
+                предку-каталогу и формирует перечень непосредственных детей;
+                корневой каталог ребёнком не становится."
               evidence:
                 - snapshot: current
-                  fact_id: sha256:4a99d38367923fe2a8f9976eda5cfd47c62557ecb0d277c02c0e6ce5233799a2
+                  fact_id: sha256:fbc6be361508f8df88df18d8db06ceaa4cf503e59a32b50807bce9d544575bc3
+            - text: "Проверяет полноту и форму результата композиции: каждый непосредственный
+                ребёнок должен быть оценён ровно один раз с ролью executor или
+                utility и непустыми task и assessment; для utility обязателен
+                массив consumers, а переданные consumers проверяются как
+                непустые строки."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:fbc6be361508f8df88df18d8db06ceaa4cf503e59a32b50807bce9d544575bc3
+            - text: Выявляет собственный исходный код у агрегатора и возвращает диагностику с
+                перечнем исходных файлов.
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:fbc6be361508f8df88df18d8db06ceaa4cf503e59a32b50807bce9d544575bc3
+            - text: "Выявляет нарушения границ компоновки по прямым рёбрам: прямую
+                зависимость, затрагивающую агрегатор, и использование внешним
+                потребителем внутреннего модуля композитора без прямого ребра к
+                самому композитору; нарушение подтверждается местом
+                использования из ребра."
+              evidence:
+                - snapshot: current
+                  fact_id: sha256:13ab518cedf9ecae59bccacbfcb4bf627a0ae6cecf6f5323031cf92f8b9f96f5
       checks:
         - id: check-1
           contract:
@@ -377,14 +410,20 @@ results:
             id: purpose
           subject: current
           verdict: consistent
-          explanation: Инструкция задаёт правила оценки совместимости контрактов
-            исполнителей и роли утилит, требует опираться на сохранённые
-            контракты и записывать оценки в archiview.composition.
-            validateComposition проверяет обязательные поля и ровно по одной
-            оценке каждого участника.
+          explanation: "Назначение покрыто обоими файлами: analysis.ts задаёт правила
+            проверки согласованности контрактов в композиции (instructions для
+            обычного узла и aggregatorInstructions для агрегатора) и проверяет
+            полноту оценок участников; visibility.ts по прямым рёбрам выявляет
+            нарушения объявленных границ компоновки и подтверждает их местами
+            использования; aggregatorSourceIssue выявляет собственный код
+            агрегатора."
           evidence:
             - snapshot: current
-              fact_id: sha256:4a99d38367923fe2a8f9976eda5cfd47c62557ecb0d277c02c0e6ce5233799a2
+              fact_id: sha256:a904d90eeb9c2f2f954f688ca1a7a901ff903941ebd1d3534c6ba5bf019686d2
+            - snapshot: current
+              fact_id: sha256:fbc6be361508f8df88df18d8db06ceaa4cf503e59a32b50807bce9d544575bc3
+            - snapshot: current
+              fact_id: sha256:13ab518cedf9ecae59bccacbfcb4bf627a0ae6cecf6f5323031cf92f8b9f96f5
         - id: check-2
           contract:
             snapshot: current
@@ -393,21 +432,44 @@ results:
             id: B1
           subject: current
           verdict: consistent
-          explanation: Инструкция ограничивает входы выбранным модулем и его
-            непосредственными детьми. compositionChildren группирует модули
-            только по ближайшему зарегистрированному предку. validateComposition
-            отклоняет оценки модулей за пределами переданного списка
-            непосредственных детей.
+          explanation: compositionChildren относит каждый модуль к ближайшему предку из
+            набора модулей, поэтому состав ограничен непосредственными детьми
+            выбранного модуля; validateComposition требует оценку ровно для
+            каждого переданного непосредственного ребёнка; инструкции прямо
+            ограничивают проверку собственным контрактом и контрактами
+            непосредственных детей, исключая предков и более глубоких потомков.
           evidence:
             - snapshot: current
-              fact_id: sha256:4a99d38367923fe2a8f9976eda5cfd47c62557ecb0d277c02c0e6ce5233799a2
+              fact_id: sha256:a904d90eeb9c2f2f954f688ca1a7a901ff903941ebd1d3534c6ba5bf019686d2
+            - snapshot: current
+              fact_id: sha256:fbc6be361508f8df88df18d8db06ceaa4cf503e59a32b50807bce9d544575bc3
+        - id: check-3
+          contract:
+            snapshot: current
+            module_id: archiview-composition
+            section: boundaries
+            id: B2
+          subject: current
+          verdict: consistent
+          explanation: compositionVisibilityFindings принимает прямые рёбра и перечень
+            модулей (по сохранённому описанию — прямые зависимости выбранного
+            снимка), строит карту одношаговых связей и для каждого нарушения
+            (зависимость с агрегатором или обход композитора внешним
+            потребителем) прикладывает конкретное место использования из ребра;
+            рёбра без мест использования не порождают подтверждений.
+          evidence:
+            - snapshot: current
+              fact_id: sha256:a904d90eeb9c2f2f954f688ca1a7a901ff903941ebd1d3534c6ba5bf019686d2
+            - snapshot: current
+              fact_id: sha256:13ab518cedf9ecae59bccacbfcb4bf627a0ae6cecf6f5323031cf92f8b9f96f5
       findings: []
       assessment:
         current:
           verdict: consistent
-          summary: Модуль задаёт правила оценки композиции, выбирает непосредственных
-            детей по картированным каталогам и проверяет полный набор оценок
-            участников.
+          summary: Реализация определяет область и правила проверки композиции, валидирует
+            оценки непосредственных детей и выявляет нарушения границ компоновки
+            по прямым рёбрам с местами использования. Расхождений с назначением,
+            границами B1 и B2 и инвариантами не установлено.
         change:
           verdict: not_applicable
           summary: Первый анализ без базового снимка.
@@ -416,8 +478,8 @@ results:
       comparison:
         baseline: null
         current:
-          id: working-06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-          digest: sha256:05e52cce9e5173d2aac2aaffd304001aee3063015533ca383b8043d017cb8b9e
+          id: working-024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+          digest: sha256:a9e044d769819e2949afbf4807418d5101a222e3629e34bb1ac77165d2dc7411
       module:
         id: archiview-composition
         baseline_path: null
@@ -438,13 +500,22 @@ results:
               section: purpose
               id: purpose
             text: Определять область и правила проверки согласованности контрактов в
-              композиции модуля.
+              композиции модуля и выявлять нарушения объявленных границ
+              компоновки по прямым связям.
           - reference:
               snapshot: current
               module_id: archiview-composition
               section: boundaries
               id: B1
-            text: Композиция охватывает выбранный модуль и его непосредственных детей.
+            text: Проверка согласованности контрактов охватывает выбранный модуль и его
+              непосредственных детей.
+          - reference:
+              snapshot: current
+              module_id: archiview-composition
+              section: boundaries
+              id: B2
+            text: Проверка границ компоновки использует прямые связи выбранного снимка и
+              подтверждает нарушения местами использования.
       instructions: Проверь соответствие собственного исходного кода модуля его
         назначению, границам и инвариантам. Укажи фактические обязанности и
         подтверди выводы сохранёнными фактами исходных файлов. Для отсутствующей
@@ -453,20 +524,20 @@ results:
       context: {}
       analysis_type: implementation
       source_snapshot:
-        id: working-06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-        digest: sha256:06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-      source_head: fa09c1d6642b1c0043196abd1a2c25584c9ebd23
-      source_captured_at: 2026-11-26T20:43:06.459Z
+        id: working-024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+        digest: sha256:024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+      source_head: d76361933610679aa64c83b8c738461c13e094b3
+      source_captured_at: 2026-12-16T06:53:42.657Z
       review_scope: self
       model:
-        provider: OpenAI
-        id: GPT-6 Codex
-      prompt_digest: sha256:b401a636fb60113364bede77a0007044fb53d6d2edf69af121d6b8787729eea2
+        provider: deepseek
+        id: deepseek-flash
+      prompt_digest: sha256:1d4509bd1f8b7d02ae924d9faacb82254c7f5ca357d57e997559873a17dac93d
     baseline: null
     current:
       schema_version: 2
-      id: working-06b4804f875384c9d78fd697caf7d02c4651e203949ecfac24e4bb2084fe2444
-      digest: sha256:05e52cce9e5173d2aac2aaffd304001aee3063015533ca383b8043d017cb8b9e
+      id: working-024cfb31a1b5401a066635055757903af7ba3c44dde650a6de681b8000f15797
+      digest: sha256:a9e044d769819e2949afbf4807418d5101a222e3629e34bb1ac77165d2dc7411
       kind: working
       complete: true
       modules:
@@ -483,10 +554,12 @@ results:
               kind: module
 
               purpose: Определять область и правила проверки согласованности
-              контрактов в композиции модуля.
+              контрактов в композиции модуля и выявлять нарушения объявленных
+              границ компоновки по прямым связям.
 
               boundaries:
-                B1: Композиция охватывает выбранный модуль и его непосредственных детей.
+                B1: Проверка согласованности контрактов охватывает выбранный модуль и его непосредственных детей.
+                B2: Проверка границ компоновки использует прямые связи выбранного снимка и подтверждает нарушения местами использования.
               invariants: {}
             format: yaml
             contract:
@@ -495,26 +568,33 @@ results:
               title: Композиция
               kind: module
               purpose: Определять область и правила проверки согласованности контрактов в
-                композиции модуля.
+                композиции модуля и выявлять нарушения объявленных границ
+                компоновки по прямым связям.
               boundaries:
-                B1: Композиция охватывает выбранный модуль и его непосредственных детей.
+                B1: Проверка согласованности контрактов охватывает выбранный модуль и его
+                  непосредственных детей.
+                B2: Проверка границ компоновки использует прямые связи выбранного снимка и
+                  подтверждает нарушения местами использования.
               invariants: {}
           documentPath: .archiview/modules/archiview-composition.yaml
           files:
             - path: .archiview/modules/archiview-composition.yaml
-              hash: a67aaaab875f5b12f9c4dbeec10eaf040b66ea00
+              hash: fac4804ddb60b67af763498e2a5165091b0fc40e
               mode: "100644"
             - path: analyse/composition/analysis.ts
-              hash: 033f1f1ea344a8f98845fe028a13b0d838b43e3c
+              hash: ba1ca9e9a69dbb98c5eba56615a4ecc0b7854077
               mode: "100644"
-          sourceFiles: 1
-          fingerprint: sha256:3d380c0db18fd668542323bfc959a89dc84b414b8a7abb9ade41ee27f2bf45a4
+            - path: analyse/composition/visibility.ts
+              hash: 3b8acbe73a4fab659f1fdba2ff89e0b1e59c8894
+              mode: "100644"
+          sourceFiles: 2
+          fingerprint: sha256:0f658d0cd95a72904d75bbdbda3f673449ef45cf0421ec534877505a1d88be75
       facts:
-        - id: sha256:8008318d127c5330fcd587f4464a210bb81f534be0b8e23c0fdf0104d2666f2c
+        - id: sha256:a904d90eeb9c2f2f954f688ca1a7a901ff903941ebd1d3534c6ba5bf019686d2
           kind: file
           path: .archiview/modules/archiview-composition.yaml
           start_line: 1
-          end_line: 9
+          end_line: 10
           text: >
             schema_version: 1
 
@@ -525,16 +605,18 @@ results:
             kind: module
 
             purpose: Определять область и правила проверки согласованности
-            контрактов в композиции модуля.
+            контрактов в композиции модуля и выявлять нарушения объявленных
+            границ компоновки по прямым связям.
 
             boundaries:
-              B1: Композиция охватывает выбранный модуль и его непосредственных детей.
+              B1: Проверка согласованности контрактов охватывает выбранный модуль и его непосредственных детей.
+              B2: Проверка границ компоновки использует прямые связи выбранного снимка и подтверждает нарушения местами использования.
             invariants: {}
-        - id: sha256:4a99d38367923fe2a8f9976eda5cfd47c62557ecb0d277c02c0e6ce5233799a2
+        - id: sha256:fbc6be361508f8df88df18d8db06ceaa4cf503e59a32b50807bce9d544575bc3
           kind: file
           path: analyse/composition/analysis.ts
           start_line: 1
-          end_line: 37
+          end_line: 48
           text: >
             import path from "node:path";
 
@@ -543,6 +625,11 @@ results:
 
             import type { SnapshotModule } from
             "../../framework/snapshots/types.js";
+
+            import { declaredComposition } from
+            "../../framework/contracts/types.js";
+
+            import { isSource } from "../git-changes/module-layout.js";
 
 
             export const instructions = `Проверь композицию по собственному
@@ -560,6 +647,27 @@ results:
             потребитель не установлен, укажи это в assessment и оставь пустой
             список. Для листа используй пустой массив. Код, контракты предков и
             более глубоких потомков в эту проверку не входят.`;
+
+
+            export const aggregatorInstructions = `Проверь агрегатор по его
+            контракту и контрактам непосредственных детей. Установи общий
+            признак, по которому сгруппированы модули, соответствие каждого
+            участника этому признаку и покрытие обещанного состава или вариантов
+            применения. Дети агрегатора могут использоваться самостоятельно.
+            Выводы и замечания обоснуй сохранёнными контрактами. Заполни
+            report.extensions["${compositionExtension}"] для каждого
+            непосредственного ребёнка: moduleId, role (executor для участника
+            агрегатора в формате отчёта), task (назначение участника),
+            assessment (соответствие составу группы). Код, контракты предков и
+            более глубоких потомков в эту проверку не входят.`;
+
+
+            export function aggregatorSourceIssue(module: SnapshotModule) {
+              if (declaredComposition(module.document.contract) !== "aggregator" || !module.sourceFiles) return;
+              const files = module.files.filter(file => isSource(file.path)).map(file => file.path);
+              if (!files.length) return;
+              return {summary: "У агрегатора есть собственный код. Перенесите его в модуль-участник или смените тип компоновки и пересмотрите видимость вложенных модулей.", files};
+            }
 
 
             export function validateComposition(report: ReviewReport, children:
@@ -596,17 +704,77 @@ results:
               }
               return children;
             }
+        - id: sha256:13ab518cedf9ecae59bccacbfcb4bf627a0ae6cecf6f5323031cf92f8b9f96f5
+          kind: file
+          path: analyse/composition/visibility.ts
+          start_line: 1
+          end_line: 45
+          text: >
+            import type { RelationEdge, Site } from
+            "../../framework/module-relations/types.js";
+
+            import type { SnapshotModule } from
+            "../../framework/snapshots/types.js";
+
+            import { declaredComposition } from
+            "../../framework/contracts/types.js";
+
+
+            export interface CompositionVisibilityFinding {
+              kind: "aggregator_dependency" | "composition_visibility";
+              boundary: string;
+              summary: string;
+              evidence: (Site & { from: string; to: string })[];
+            }
+
+
+            /** Evaluates declared composition boundaries using direct
+            dependencies from the selected snapshot. */
+
+            export function compositionVisibilityFindings(edges: RelationEdge[],
+            modules: SnapshotModule[]): CompositionVisibilityFinding[] {
+              const composition = new Map(modules.map(module => [module.directory, declaredComposition(module.document.contract)]));
+              const direct = new Map<string, Set<string>>();
+              for (const {from, to} of edges) {
+                const targets = direct.get(from);
+                if (targets) targets.add(to);
+                else direct.set(from, new Set([to]));
+              }
+
+              const findings: CompositionVisibilityFinding[] = [];
+              for (const {from, to, symbols} of edges) {
+                const use = symbols.find(symbol => symbol.uses.length)?.uses[0];
+                if (!use) continue;
+                const evidence = [{from, to, ...use}];
+
+                for (const boundary of [from, to]) {
+                  if (composition.get(boundary) !== "aggregator") continue;
+                  findings.push({kind:"aggregator_dependency", boundary, evidence,
+                    summary:`У агрегатора ${boundary} есть прямая зависимость ${from} → ${to}. Связи должны принадлежать его участникам.`});
+                }
+
+                // The root has no external consumers. Each other ancestor is a separate boundary.
+                for (let separator = to.lastIndexOf("/"); separator > 0; separator = to.lastIndexOf("/", separator - 1)) {
+                  const boundary = to.slice(0, separator);
+                  if (from === boundary || from.startsWith(boundary + "/")) break;
+                  if (composition.get(boundary) !== "compositor" || direct.get(from)?.has(boundary)) continue;
+                  findings.push({kind:"composition_visibility", boundary, evidence,
+                    summary:`Модуль ${from} использует внутренний модуль ${to} без прямого обращения к композитору ${boundary}.`});
+                }
+              }
+              return findings;
+            }
       diagnostics: []
       evidenceLimitations: []
       scoped: true
       observations:
         archiview-composition:
           lineage: 1a441a82-f5d7-4ecd-b215-f0d623f5b22f
-          revision: 4
-          composition: 1
-          implementation: 4
-      scope_digest: sha256:c7d8f5ff6afc8ba313b5dd6889ad87ec44c1ed9bb9f23e1a0796f01689e9c387
-    input_digest: sha256:d3982763b44c6e2692d392ba9f0fa002a0853145690008fbe1c6ad81d038717b
-    result_digest: sha256:5dfa095bcf972df34baec40220e7181bf913444bc41b395ed7e39191eb09446e
-    content_digest: sha256:f7e35db33a1f81318e09f5696604ad17ba8649b2e326af0c3a84cb769a6c35ff
-    registration_order: 1062
+          revision: 8
+          composition: 2
+          implementation: 8
+      scope_digest: sha256:c31b4040a64395031a7a02c7f74b935fca7af8a389005bb25a1ed398fa5da8f1
+    input_digest: sha256:fd9d00b009dbb7d6d91c8630eef5f27d9dc27541160178a5f4fc39964c384049
+    result_digest: sha256:d400dc02319e877325a0707320fc49b6c967cc2b5a88ae5494f5992bbcdcfdb0
+    content_digest: sha256:b9bf83476ea4caa8c8c633f6c6ddc1bee694e7556026ca9b65d7d886d05b2306
+    registration_order: 1122

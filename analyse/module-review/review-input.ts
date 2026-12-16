@@ -4,6 +4,8 @@ import { compositionExtension, type ReviewReport } from "../../framework/ai-repo
 import type { ReviewOptions, ReviewEntry } from "../../framework/static-report/types.js";
 import { digest } from "../../framework/serialization/digest.js";
 import { analysisInstructions, analysisSnapshot } from "./analysis-scope.js";
+import { aggregatorInstructions } from "../composition/analysis.js";
+import { declaredComposition } from "../../framework/contracts/types.js";
 import { createStructuralReview } from "./bundle.js";
 import { randomUUID } from "node:crypto";
 import { moduleId, ModuleStateContext } from "./module-state.js";
@@ -113,7 +115,8 @@ export function createReviewInput(projectId: string, baseline: Snapshot | null, 
     bundle.manifest.source_snapshot = { id: snapshotId, digest: snapshotDigest };
     bundle.manifest.source_head = sourceHead;
     bundle.manifest.source_captured_at = capturedAt;
-    bundle.manifest.instructions = analysisInstructions[type];
+    bundle.manifest.instructions = type === "composition" && declaredComposition(afterModule?.document.contract) === "aggregator"
+      ? aggregatorInstructions : analysisInstructions[type];
     bundle.report.analysis.analyzer.name = "archiview-" + type;
     bundle.manifest.analyzer = structuredClone(bundle.report.analysis.analyzer);
   }

@@ -3,7 +3,7 @@ import { errorCode, errorMessage } from "../view-model/types.js";
 import { byId, el, renderFailure } from "../views/dom.js";
 import { bindCardNavigation, renderHeading as showHeading, renderFindingCount } from "../views/module-heading.js";
 import { renderContractHeading, savedClauseMatchesContract } from "../views/contract.js";
-import { renderReview } from "../views/review.js";
+import { renderCompositionIssues, renderReview } from "../views/review.js";
 import { renderDocument, renderHistoricalClause, renderFiles } from "../views/module-document.js";
 import { openFileDiff } from "../views/diff.js";
 import { createAnalysisControls } from "./analysis-controls.js";
@@ -11,7 +11,7 @@ import { createRelationsPanel } from "./relations.js";
 import { createClauseEditor } from "./clause-editor.js";
 import { prototypeDialog } from "./prototype-editor.js";
 import { isAnalysisType } from "../../../framework/ai-report/types.js";
-import { isPrototype } from "../../../framework/contracts/types.js";
+import { declaredComposition, isPrototype } from "../../../framework/contracts/types.js";
 
 export type ModulePresenter = ReturnType<typeof createModulePresenter>;
 
@@ -184,13 +184,26 @@ export function createModulePresenter(client: ArchiViewClient, workspace: Worksp
 
   /** Переключает представления одного модуля, сохраняя навигацию и базу сравнения. */
   function renderPanel(navigation: { reviewId?: string; findingId?: string } = {}) {
-    showSelectedTab(state.tab);
-    const panel = byId("document-panel");
     if (!state.detail) return;
+    const detail = state.detail;
+    const selected = detail.after ?? detail.before;
+    if (!selected) return;
+    const view = currentView();
+    const summary = view.modules.find(module => module.key === detail.key);
+    const applicable = detail.analysisApplicable ?? summary?.analysisApplicable;
+    const analyses = detail.analyses ?? summary?.analyses;
+    const permits = (tab: string) => {
+      if (tab === "relations") return declaredComposition(selected.document.contract) !== "aggregator";
+      if (!isAnalysisType(tab) || !applicable || applicable.includes(tab)) return true;
+      if (navigation.reviewId && detail.reviews.some(bundle => bundle.report.id === navigation.reviewId && bundle.analysisType === tab)) return true;
+      return view.target.kind === "git" && Boolean(analyses?.[tab]);
+    };
+    if (!permits(state.tab)) state.tab = "document";
+    showSelectedTab(state.tab, permits);
+    renderFindingCount({ ...detail, analyses }, summary?.dependencyCycleCount ?? detail.dependencyCycleCount);
+    const panel = byId("document-panel");
     panel.replaceChildren();
     const heading = byId("module-contract-heading");
-    const selected = state.detail.after ?? state.detail.before;
-    if (!selected) return;
     heading.replaceChildren();
     heading.hidden = !selected.document.contract;
     byId("module-subtitle").hidden = Boolean(selected.document.contract);
@@ -198,6 +211,11 @@ export function createModulePresenter(client: ArchiViewClient, workspace: Worksp
       contractDiff: state.detail.contractDiff, titleElement: byId("module-title"), groupElement: byId("module-heading-content"),
     });
     let reviewPanel = panel;
+    if (state.tab === "composition" && detail.compositionIssues?.length) {
+      renderCompositionIssues(panel, detail.compositionIssues);
+      reviewPanel = el("div", "");
+      panel.append(reviewPanel);
+    }
     if (state.tab === "implementation") {
       const cycles = el("section", "");
       reviewPanel = el("div", "");
@@ -253,8 +271,6 @@ export function createModulePresenter(client: ArchiViewClient, workspace: Worksp
       const repository = view.workspace?.repository;
       const type = state.tab;
       const entry = state.detail.reviews.find(review => review.report.id === state.detail?.analyses?.[type]?.id);
-      const cycleCount = view.modules.find(module => module.key === moduleKey)?.dependencyCycleCount;
-      renderFindingCount(state.detail, cycleCount);
       if (!entry) {
         if (view.target.kind === "git") {
           reviewPanel.append(el("p", "empty-clauses", "В этом коммите анализ не сохранён."));
@@ -266,7 +282,7 @@ export function createModulePresenter(client: ArchiViewClient, workspace: Worksp
         renderAnalysisControls();
         return;
       }
-      renderReview(reviewPanel, entry, { openClause: openReviewClause,
+      renderReview(reviewPanel, entry, { openClause: openReviewClause, compositionKind: declaredComposition(selected.document.contract),
         projectRoot: view.root, fixStates: state.findingFixes, copyFixPrompt: view.target.kind === "git" ? undefined : copyPrompt,
         listFixHarnesses: () => client.listHarnesses({ repository }),
         deliverFix: args => client.deliverFindingFix({ ...args, repository }),

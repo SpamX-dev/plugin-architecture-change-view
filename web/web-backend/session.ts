@@ -28,7 +28,7 @@ import { ChangeHistory } from "../../analyse/git-changes/change-history.js";
 import { digest } from "../../framework/serialization/digest.js";
 import { AnalysisRequests } from "./analysis-service/analysis.js";
 import { AgentTurns } from "./analysis-service/turns.js";
-import { metadata, moduleDetail, moduleSummary, reviewSummary } from "../../module-operations/module-view.js";
+import { metadata, moduleDetail, moduleSummary, populateAnalysisApplicability, reviewSummary } from "../../module-operations/module-view.js";
 import { createContractEditor } from "../../module-operations/contract-editor.js";
 import { changeExistingPrototype, createPrototypes } from "../../module-operations/prototypes.js";
 
@@ -194,6 +194,7 @@ export async function createArchiViewSession({ root: requestedRoot, stateDirecto
       currentSnapshot: current, baselineSnapshot: baseline, reviews: [], reviewDiagnostics: [],
       get reportModel() { return model ??= createReportModel(baseline, current); },
     };
+    populateAnalysisApplicability(view.modules, current, baseline);
     views.set(id, view);
     while (views.size > 8) views.delete(views.keys().next().value!);
 
@@ -258,7 +259,7 @@ export async function createArchiViewSession({ root: requestedRoot, stateDirecto
     }
     const directories = new Map(view.modules.map(module => [module.directory, module]));
     for (const module of view.modules) {
-      if (!module.after || module.analyses?.composition && module.analyses.implementation) continue;
+      if (!module.after || module.analysisApplicable?.every(type => module.analyses?.[type])) continue;
       let directory = module.directory;
       while (directory !== ".") {
         directory = directory.includes("/") ? directory.slice(0, directory.lastIndexOf("/")) : ".";
@@ -384,6 +385,7 @@ export async function createArchiViewSession({ root: requestedRoot, stateDirecto
     const model = createReportModel(baseline, current);
     const comparison = await compareRepositorySnapshots(root, baseline, current);
     const view: SessionView = { ...comparison, currentSnapshot: current, baselineSnapshot: baseline, reviews: [], reviewDiagnostics: [], reportModel: model };
+    populateAnalysisApplicability(view.modules, current, baseline);
     // Two checkouts can have identical portable snapshots but own different live views.
     view.id = digest({ project: root, comparison: view.id, target: targetId }).slice(7, 31);
     view.reviewDiagnostics = [...history.diagnostics, ...localHistory.diagnostics ?? []];
@@ -436,6 +438,12 @@ export async function createArchiViewSession({ root: requestedRoot, stateDirecto
     const selected = revision && args.analysis !== false ? {...module, review: matching.length ? reviewSummary(matching, view.reportModel) : null} : module;
     const detail = moduleDetail(selected, args.currentOnly ? current : matching, matching.length ? view.reportModel : undefined, view.modules, root,
       revision ? path.join(root, ".archiview", "work") : reports.work);
+    const visible = module.after ?? module.before;
+    const snapshot = module.after ? view.currentSnapshot : view.baselineSnapshot;
+    if (visible && snapshot) {
+      const issues = await relations.getCompositionRelationIssues(root, store.directory, snapshot, visible);
+      if (issues.length) detail.compositionIssues = [...(detail.compositionIssues ?? []), ...issues];
+    }
     if (args.analysis !== false) detail.analyses = await analysisSummary(current, viewDecisions(view), detail.reviews);
     if (view.target?.id === "current" && module.after) {
       detail.deletedClauses = editor.deletedClauses(module.after);

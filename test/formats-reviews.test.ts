@@ -63,8 +63,13 @@ async function fixture(t: TestContext) {
 
 test("rejects unknown fields, duplicate YAML keys, tags, aliases and invalid clause types", () => {
   assert.deepEqual(parseYaml(stringify(contract("root")), validateArch), contract("root"));
+  for (const composition of ["aggregator", "compositor"] as const) {
+    const declared = { ...contract("root"), extensions: {"archiview.composition": composition} };
+    assert.deepEqual(contractDocument(stringify(declared)).contract, declared);
+  }
   for (const changed of [{ ...contract("root"), path: "." }, { ...contract("root"), responsibilities: {} },
     { ...contract("root"), boundaries: { B1: 12 } }, { ...contract("root"), owners: null },
+    { ...contract("root"), extensions: {"archiview.composition": "group"} },
     { ...contract("root"), extensions: { invalid: true } }]) assert.throws(() => validateArch(changed));
   assert.throws(() => parseYaml(stringify(contract("root")) + "id: duplicate\n", validateArch));
   assert.throws(() => parseYaml("x: &ref { a: 1 }\ny: *ref", validateArch));

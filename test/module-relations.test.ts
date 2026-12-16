@@ -8,9 +8,45 @@ import { promisify } from "node:util";
 import { createWorkspaceSession } from "../web/web-backend/workspace-session.js";
 import { directImportEdges } from "../analyse/module-relations/graph.js";
 import { dependencyCycles } from "../analyse/implementation/dependency-cycles.js";
+import { compositionVisibilityFindings } from "../analyse/composition/visibility.js";
 import { GitTreeReader } from "../analyse/git-changes/git-tree.js";
 import { rebuildRelationGraph, readRelationGraph } from "../analyse/module-relations/store.js";
+import { contractDocument } from "../framework/contracts/document.js";
+import type { SnapshotModule } from "../framework/snapshots/types.js";
 import { commitTestFiles, contractYaml, initTestRepository, writeModuleTree } from "./support.js";
+
+test("composition visibility checks each crossed boundary against direct edges of the same consumer", () => {
+  function module(directory: string, composition: "aggregator" | "compositor"): SnapshotModule {
+    const id = directory.replaceAll("/", "-");
+    return {directory, documentPath:id + ".yaml", document:contractDocument(contractYaml(id) + "extensions:\n  archiview.composition: " + composition + "\n"),
+      files:[], sourceFiles:0, fingerprint:""};
+  }
+  function edge(from: string, to: string) {
+    const use = {file:from + "/index.ts", line:3, column:1};
+    const definition = {file:to + "/index.ts", line:1, column:1};
+    return {from, to, symbols:[{id:to + "/", name:to, definition, uses:[use]}]};
+  }
+  const modules = [module("a", "compositor"), module("a/b", "compositor"), module("parts", "aggregator")];
+  const edges = [
+    edge("a/b/c", "outside"), edge("outside", "parts/library"),
+    edge("a/neighbor", "a/b/c"), edge("a/neighbor", "a/b"),
+    edge("direct", "a/b/c"), edge("direct", "a/b"), edge("other-consumer", "a"),
+    edge("through-both", "a/b/c"), edge("through-both", "a/b"), edge("through-both", "a"),
+    edge("indirect", "a/b/c"), edge("indirect", "other-consumer"),
+    edge("a/child", "a/b/c"), edge("outside", "parts"), edge("parts", "a"),
+  ];
+  const issues = compositionVisibilityFindings(edges, modules);
+  assert.deepEqual(issues.map(({kind,boundary,evidence:[{from,to}]}) => [kind,boundary,from,to]), [
+    ["composition_visibility","a","direct","a/b/c"],
+    ["composition_visibility","a","direct","a/b"],
+    ["composition_visibility","a/b","indirect","a/b/c"],
+    ["composition_visibility","a","indirect","a/b/c"],
+    ["composition_visibility","a/b","a/child","a/b/c"],
+    ["aggregator_dependency","parts","outside","parts"],
+    ["aggregator_dependency","parts","parts","a"],
+  ]);
+  assert.deepEqual(issues[0].evidence, [{from:"direct", to:"a/b/c", file:"direct/index.ts", line:3, column:1}]);
+});
 
 test("implementation cycles contain a shortest evidenced return path for each cyclic dependency of the owner", () => {
   function edge(from: string, to: string) {
@@ -34,7 +70,8 @@ test("a standalone distribution builds both directions, retains snapshot source 
   await mkdir(path.join(root, "lib"), {recursive:true});
   initTestRepository(root);
   await writeModuleTree(root, { app: ".", library: "lib" });
-  for (const id of ["app","library"]) await writeFile(path.join(root, ".archiview/modules", id + ".yaml"), contractYaml(id));
+  await writeFile(path.join(root, ".archiview/modules/app.yaml"), contractYaml("app") + "extensions:\n  archiview.composition: aggregator\n");
+  await writeFile(path.join(root, ".archiview/modules/library.yaml"), contractYaml("library"));
   await writeFile(path.join(root, "package.json"), '{"name":"demo","type":"module"}');
   await writeFile(path.join(root, "lib/service.js"), "import '../main.js';\nexport function run() { return 42; }\n");
   const source = 'import { run as execute } from "./lib/service.js";\nexecute();\n';
@@ -65,6 +102,25 @@ test("a standalone distribution builds both directions, retains snapshot source 
   const cycle = await workspace.getDependencyCycles(args);
   assert.ok(cycle.status === "checked");
   assert.deepEqual(cycle.cycles.map(chain => chain.map(step => step.use.file)), [["lib/service.js", "main.js"]]);
+  const pending = (await cli("--review-current")).relations;
+  assert.equal(pending.status, "pending");
+  assert.equal(pending.findings.length, 2);
+  assert.ok(pending.findings.every((finding: {kind:string; boundary:string}) =>
+    finding.kind === "aggregator_dependency" && finding.boundary === "."));
+  const aggregate = await workspace.getModule({...args, path:".", analysis:false});
+  assert.deepEqual(aggregate.compositionIssues?.filter(issue => issue.evidence), pending.findings);
+  const relationInput = await cli("--relation-review-input");
+  assert.deepEqual(relationInput.visibilityFindings, pending.findings);
+  const reportPath = path.join(temp, "relations-review.json");
+  const expandedFinding = {summary:pending.findings[0].summary,
+    evidence:[...pending.findings[0].evidence, ...pending.findings[1].evidence]};
+  await writeFile(reportPath, JSON.stringify({graphId:relationInput.graphId,
+    summary:"Fixture confirms the direct dependencies", findings:[...pending.findings, expandedFinding]}));
+  await cli("--complete-relation-review", reportPath);
+  const reviewed = (await cli("--review-current")).relations;
+  assert.equal(reviewed.status, "reviewed");
+  assert.deepEqual(reviewed.report.findings, [expandedFinding]);
+  assert.deepEqual(reviewed.findings.filter((finding: {kind:string}) => finding.kind === "aggregator_dependency"), pending.findings);
   await assert.rejects(readFile(path.join(root, "tsconfig.json")), {code:"ENOENT"});
   await writeFile(path.join(root, "main.js"), "export const replacement = 1;\n");
   await assert.rejects(workspace.buildRelations(args), {code:"STALE_VIEW"});

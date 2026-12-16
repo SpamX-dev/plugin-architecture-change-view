@@ -1,7 +1,7 @@
 import type { Delivery } from "../../../module-operations/analysis-record.js";
 import type { ComparisonView, ModuleDetail, ModuleReview, ModuleSummary, SessionOperations, FindingFixArgs } from "../../../module-operations/api.js";
 import type { ClauseReference, Finding as SavedFinding, FindingDisposition, FreshnessReason, ReviewReport, Side, Coverage } from "../../../framework/ai-report/types.js";
-import type { Contract, Section } from "../../../framework/contracts/types.js";
+import type { CompositionKind, Contract, Section } from "../../../framework/contracts/types.js";
 import type { SnapshotReference, Fact } from "../../../framework/snapshots/types.js";
 import type { AggregateAssessment } from "../../../framework/static-report/types.js";
 import type { ContractFieldChange } from "../../../analyse/git-changes/contract-diff.js";
@@ -65,6 +65,7 @@ export interface ContractRenderOptions {
   hideHeading?: boolean; rawChanged?: boolean; showRawDiff?: () => void; reviews?: ReviewBundle[]; review?: ReviewBundle; openFinding?: (target: FindingTarget) => void;
 }
 export interface ReviewRenderOptions {
+  compositionKind?: CompositionKind;
   reviewId?: string; findingId?: string; projectRoot?: string; fixStates?: Map<string, FixRecord>;
   listFixHarnesses?: () => ReturnType<SessionOperations["listHarnesses"]>;
   deliverFix?: (args: Omit<FindingFixArgs, "repository">) => Promise<Delivery>;

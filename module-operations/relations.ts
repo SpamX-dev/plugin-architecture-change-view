@@ -1,12 +1,25 @@
 import { moduleRelations, supportsFile } from "../analyse/module-relations/graph.js";
 import { dependencyCycles } from "../analyse/implementation/dependency-cycles.js";
 import { readRelationGraph, rebuildRelationGraph, RelationBuildError } from "../analyse/module-relations/store.js";
+import { compositionVisibilityFindings } from "../analyse/composition/visibility.js";
 import type { Snapshot, SnapshotModule } from "../framework/snapshots/types.js";
 import type { DependencyCycleCheck } from "../framework/module-relations/types.js";
+import { declaredComposition } from "../framework/contracts/types.js";
 import { ApplicationError } from "./errors.js";
 
 export async function getRelations(root: string, state: string | undefined, snapshot: Snapshot, directory: string | null) {
   return moduleRelations(await readRelationGraph(root, state, snapshot), snapshot, directory);
+}
+
+export async function getCompositionRelationIssues(root: string, state: string | undefined, snapshot: Snapshot, module: SnapshotModule) {
+  if (!declaredComposition(module.document.contract)) return [];
+  try {
+    const graph = await readRelationGraph(root, state, snapshot);
+    return graph ? compositionVisibilityFindings(graph.edges, snapshot.modules).filter(issue => issue.boundary === module.directory) : [];
+  } catch {
+    // The optional graph must not prevent opening the module card.
+    return [];
+  }
 }
 
 export async function getDependencyCycles(root: string, state: string | undefined, snapshot: Snapshot, module: SnapshotModule | null): Promise<DependencyCycleCheck> {

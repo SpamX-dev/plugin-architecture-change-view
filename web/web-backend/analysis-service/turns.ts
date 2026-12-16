@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { analysisTypes, normalizeAnalysisType, type AnalysisType } from "../../../framework/ai-report/types.js";
+import { normalizeAnalysisType, type AnalysisType } from "../../../framework/ai-report/types.js";
 import type { Snapshot } from "../../../framework/snapshots/types.js";
 import type { FindingDecisions } from "../../../analyse/module-review/dispositions.js";
 import { createReportModel } from "../../../analyse/module-review/model.js";
@@ -11,6 +11,8 @@ import { currentAnalysisEntries, reviewFilePath } from "../../../module-operatio
 import { errorDetails } from "../../../node-errors.js";
 import type { AnalysisRequests } from "./analysis.js";
 import { RelationReviews } from "./relation-review.js";
+import { applicableAnalysisTypes } from "../../../analyse/module-review/analysis-scope.js";
+import { aggregatorSourceIssue, compositionChildren } from "../../../analyse/composition/analysis.js";
 
 async function openReviewResult(entry: ReviewEntry, decisions: FindingDecisions, file: string) {
   const dispositions = await decisions.read(entry.review_id);
@@ -73,16 +75,21 @@ export class AgentTurns {
       else reviews.set(entry.module_id, [entry]);
     }
     const checks: Check[] = [];
+    const children = compositionChildren(snapshot.modules);
+    const compositionIssues: ({moduleId: string} & NonNullable<ReturnType<typeof aggregatorSourceIssue>>)[] = [];
     for (const module of snapshot.modules) {
       const owner = moduleId(module);
+      const types = applicableAnalysisTypes(module, children.has(module.directory));
       if (module.document.state !== "documented") {
-        for (const type of analysisTypes) {
+        for (const type of types) {
           checks.push({moduleId:owner, type, status:"unavailable", message:"Требуется контракт каталога " + module.directory});
         }
         continue;
       }
+      const issue = aggregatorSourceIssue(module);
+      if (issue) compositionIssues.push({moduleId:owner, ...issue});
       const current = await currentAnalysisEntries(reviews.get(owner) ?? [], model, snapshot, entry => this.follows(entry, snapshot));
-      for (const type of analysisTypes) {
+      for (const type of types) {
         const entry = current.find(entry => normalizeAnalysisType(entry.manifest.analysis_type) === type);
         if (!entry) {
           checks.push({moduleId:owner, type, status:"pending"});
@@ -93,7 +100,7 @@ export class AgentTurns {
         if (result) checks.push({moduleId:owner, type, status:"reviewed", reviewId:entry.review_id, result});
       }
     }
-    return {checks, relations:await this.relations.status(snapshot)};
+    return {checks, compositionIssues, relations:await this.relations.status(snapshot)};
   }
 
   async relationReviewInput() {

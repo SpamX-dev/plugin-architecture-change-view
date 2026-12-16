@@ -7,7 +7,7 @@ import type { ChangeStatus, Comparison, ComparisonModule, Fact, Snapshot } from 
 import type { compareContracts, RoleChange } from "../analyse/git-changes/contract-diff.js";
 import type { StructuredPatchHunk } from "diff";
 import type { Section } from "../framework/contracts/types.js";
-import type { DependencyCycleCheck, ModuleRelations } from "../framework/module-relations/types.js";
+import type { DependencyCycleCheck, ModuleRelations, Site } from "../framework/module-relations/types.js";
 
 import type { FindingDisposition } from "../framework/ai-report/types.js";
 export interface RepositoryArgs { repository?: string }
@@ -41,6 +41,8 @@ export type SnapshotArgs = RepositoryArgs & { view: string; label?: string };
 export type TimelineEntry = Pick<Snapshot, "id" | "kind" | "label" | "revision" | "isHead" | "subject" | "baseRevision">
   & { capturedAt?: string };
 export interface ModuleReviewState {
+  analysisApplicable?: AnalysisType[];
+  compositionIssues?: { summary: string; files?: string[]; evidence?: (Site & { from: string; to: string })[] }[];
   analyses?: Partial<Record<AnalysisType, { id: string; openFindings: number }>>;
   dependencyCycleCount?: number;
   descendantsNeedAnalysis?: boolean;
