@@ -7,8 +7,16 @@ import type { Snapshot } from "../../framework/snapshots/types.js";
 import type { ModuleRelations, RelationEdge, RelationGraph, RelationPeer, Site, SymbolReferences } from "../../framework/module-relations/types.js";
 import { loadImportSites } from "./import-sites.mjs";
 
-export function supportsFile(file: string) {
+export function supportsScriptFile(file: string) {
   return /\.(?:[mc]?[jt]s|[jt]sx)$/i.test(file);
+}
+
+export function isJavaFile(file: string) {
+  return /\.java$/i.test(file);
+}
+
+export function supportsFile(file: string) {
+  return supportsScriptFile(file) || isJavaFile(file);
 }
 
 function position(o: Occurrence) {
@@ -20,7 +28,7 @@ function position(o: Occurrence) {
 
 export function projectDocuments(index: Index, owners: Map<string, string>) {
   return index.documents.map(doc => ({ doc, file: doc.relativePath.replaceAll("\\", "/") }))
-    .filter(({file}) => owners.has(file) && supportsFile(file));
+    .filter(({file}) => owners.has(file) && supportsScriptFile(file));
 }
 
 type ProjectDocuments = ReturnType<typeof projectDocuments>;
@@ -124,6 +132,36 @@ export async function directImportEdges(edges: RelationEdge[], sources: Record<s
     if (symbols.length) result.push({ ...edge, symbols });
   }
   return result;
+}
+
+/** Keep one edge per module pair and one evidence entry per symbol use after combining languages. */
+export function mergeRelationEdges(...collections: RelationEdge[][]): RelationEdge[] {
+  const merged = new Map<string, { from: string; to: string; symbols: Map<string, SymbolReferences> }>();
+  for (const edges of collections) {
+    for (const edge of edges) {
+      const key = JSON.stringify([edge.from, edge.to]);
+      let target = merged.get(key);
+      if (!target) merged.set(key, target = { from: edge.from, to: edge.to, symbols: new Map() });
+      for (const symbol of edge.symbols) {
+        let existing = target.symbols.get(symbol.id);
+        if (!existing) target.symbols.set(symbol.id, existing = { ...symbol, uses: [] });
+        const seen = new Set(existing.uses.map(use => JSON.stringify([use.file, use.line, use.column])));
+        for (const use of symbol.uses) {
+          const site = JSON.stringify([use.file, use.line, use.column]);
+          if (seen.has(site)) continue;
+          seen.add(site);
+          existing.uses.push({ ...use });
+        }
+      }
+    }
+  }
+  return [...merged.values()].map(({ from, to, symbols }) => {
+    const sorted = [...symbols.values()].map(symbol => ({
+      ...symbol,
+      uses: symbol.uses.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column),
+    })).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    return { from, to, symbols: sorted };
+  }).sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
 }
 
 export function moduleRelations(graph: RelationGraph | null, snapshot: Snapshot, directory: string | null): ModuleRelations {

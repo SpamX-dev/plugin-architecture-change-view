@@ -151,7 +151,7 @@ export class RelationReviews {
 
   private async indexed(snapshot: Snapshot) {
     const target = await this.target(snapshot);
-    if (target.status === "unsupported") throw new Error("В рабочем дереве нет файлов TypeScript или JavaScript");
+    if (target.status === "unsupported") throw new Error("В рабочем дереве нет файлов для индексации связей");
     if (target.status === "unindexed") throw new Error("Сначала постройте актуальный граф через --build-relations");
     return target;
   }

@@ -96,7 +96,7 @@ test("a standalone distribution builds both directions, retains snapshot source 
   const git = promisify(execFile);
   const revision = (await git("git", ["rev-parse", "HEAD"], {cwd:root})).stdout.trim();
   await mkdir(distribution);
-  for (const file of ["cli.mjs","package.json","scip","web"]) await cp(path.join("dist",file),path.join(distribution,file),{recursive:true});
+  for (const file of ["cli.mjs","package.json","java","scip","web"]) await cp(path.join("dist",file),path.join(distribution,file),{recursive:true});
   const cli = async (...args: string[]) => JSON.parse((await git(process.execPath,
     [path.join(distribution, "cli.mjs"), "--root", root, ...args], { cwd: root, windowsHide: true })).stdout);
   assert.deepEqual(await cli("--module-relations", "library"), {ready:false});

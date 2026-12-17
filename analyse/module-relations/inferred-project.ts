@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { errorDetails } from "../../node-errors.js";
 import { regularProjectFile } from "../project-sources/source-files.js";
-import { supportsFile } from "./graph.js";
+import { supportsScriptFile } from "./graph.js";
 
 /** Give loose JS/TS files a real project root without creating a tsconfig in the checkout.
  * The indexer qualifies symbols in unnamed packages relative to the config's directory. */
@@ -11,7 +11,7 @@ export async function inferredProject(root: string, scratch: string, files: Iter
   const project = path.join(scratch, "project");
   const directories = new Set(["."]);
   for (const file of files) {
-    if (!supportsFile(file) && path.extname(file).toLowerCase() !== ".json") continue;
+    if (!supportsScriptFile(file) && path.extname(file).toLowerCase() !== ".json") continue;
     if (!await regularProjectFile(root, file)) throw new Error("Файл изменился во время построения: " + file);
     const target = path.join(project, file);
     await mkdir(path.dirname(target), { recursive:true });

@@ -24,7 +24,11 @@ await build({
   entryPoints: ["cli/packaged-cli.ts"],
   outfile: fileURLToPath(new URL("cli.mjs", output)),
   bundle: true, format: "esm", platform: "node", target: "node22",
-  define: { ARCHIVIEW_SCIP_WORKER: '"./scip/indexer.mjs"', ARCHIVIEW_SCIP_COMPILER: '"./scip/compiler.mjs"' },
+  define: {
+    ARCHIVIEW_SCIP_WORKER: '"./scip/indexer.mjs"',
+    ARCHIVIEW_SCIP_COMPILER: '"./scip/compiler.mjs"',
+    ARCHIVIEW_JAVA_WORKER: '"./java/indexer.mjs"',
+  },
   banner: { js: 'import { createRequire as makeArchRequire } from "node:module"; const require = makeArchRequire(import.meta.url);' },
 });
 // Keep the compiler out of the server process. Its standard library is resolved
@@ -51,6 +55,15 @@ await build({
 });
 await copyFile(workerRequire.resolve("svelte2tsx/svelte-shims-v4.d.ts"), new URL("svelte-shims-v4.d.ts", workerDirectory));
 await copyFile(path.join(path.dirname(require.resolve("@sourcegraph/scip-typescript/package.json")), "LICENSE"), new URL("scip-typescript-LICENSE.txt", workerDirectory));
+await build({
+  entryPoints: [fileURLToPath(new URL("analyse/module-relations/java-worker.ts", root))],
+  outfile: fileURLToPath(new URL("java/indexer.mjs", output)),
+  bundle: true, format: "esm", platform: "node", target: "node22", legalComments: "linked",
+});
+const javaDirectory = new URL("java/", output);
+const parserEntry = require.resolve("java-parser");
+await copyFile(path.join(path.resolve(path.dirname(parserEntry), ".."), "LICENSE"),
+  new URL("java-parser-LICENSE.txt", javaDirectory));
 const compilerDirectory = path.dirname(workerRequire.resolve("typescript"));
 for (const notice of ["LICENSE.txt", "ThirdPartyNoticeText.txt"]) {
   await copyFile(path.join(compilerDirectory, "..", notice), new URL("typescript-" + notice, workerDirectory));

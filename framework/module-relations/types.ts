@@ -7,7 +7,7 @@ export type DependencyCycleCheck =
   | { status: "unindexed" | "unsupported" }
   | { status: "checked"; cycles: CycleStep[][]; allCycles?: CycleStep[][] };
 export interface RelationGraph {
-  version: 1 | 2 | 3 | 4 | 5;
+  version: 1 | 2 | 3 | 4 | 5 | 6;
   inputs: string;
   snapshotDigest: string;
   indexer: string;

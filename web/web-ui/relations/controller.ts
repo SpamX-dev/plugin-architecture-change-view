@@ -3,7 +3,6 @@ import type { ArchiViewClient, ComparisonView, ModuleDetail } from "../view-mode
 import { errorMessage } from "../view-model/types.js";
 import { el } from "../views/dom.js";
 import { renderDependencyCycles } from "./cycles-view.js";
-import { coverageText } from "./format.js";
 import { renderRelationsGraph } from "./graph-view.js";
 import { renderRelationsList } from "./list-view.js";
 import { buildRelationsView } from "./model.js";
@@ -116,10 +115,10 @@ export function createRelationsPanel(
           });
         if (!model.ready) {
           modeHost.replaceChildren();
-          content.replaceChildren(el("p", "empty-state", "Связи ещё не построены для этого снимка. Индексатор поддерживает TypeScript и JavaScript."));
+          content.replaceChildren(el("p", "empty-state", "Связи ещё не построены для этого снимка."));
         } else {
           const body = el("div", "relations-content-body");
-          content.replaceChildren(el("p", "relations-coverage", coverageText(model)), body);
+          content.replaceChildren(body);
           const draw = () => {
             body.replaceChildren();
             if (display !== "list") {

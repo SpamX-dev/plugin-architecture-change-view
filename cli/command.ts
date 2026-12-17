@@ -131,7 +131,7 @@ async function execute(prepareWeb?: () => Promise<void>) {
   if (values["analysis-type"] !== undefined && (!analysisType || !values["export-review-input"]))
     throw new Error("--analysis-type composition|implementation применяется с --export-review-input");
   if (!values.help && (values.dependencies !== undefined || values["dependencies-complete"]))
-    throw new Error("Сбор зависимостей через LLM отключён. Для связей TS/JS используйте --build-relations.");
+    throw new Error("Сбор зависимостей через LLM отключён. Для связей используйте --build-relations.");
   if (values.help) {
     process.stdout.write("ArchiView — archiview [--root DIR] [--port 4317] [--state-dir DIR]\n" +
       "  --build-report                       Построить и уплотнить отчёты без сервера\n" +
@@ -152,7 +152,7 @@ async function execute(prepareWeb?: () => Promise<void>) {
       "  --export-review-input MODULE_ID --output FILE [--analysis-type composition|implementation]\n" +
       "  --list-modules                       Проекты и модули выбранной рабочей папки (JSON)\n" +
       "  --module-files ID                    Список файлов модуля (JSON)\n" +
-      "  --build-relations                    Построить связи TS/JS всего репозитория\n" +
+      "  --build-relations                    Построить связи всего репозитория\n" +
       "  --module-relations ID                Связи рабочего дерева, git-<hash> или сохранённого снимка\n" +
       "  --get-contract ID                    Прочитать YAML контракта\n" +
       "  --write-contract ID --input FILE [--directory DIR]   Зарегистрировать или обновить контракт\n" +

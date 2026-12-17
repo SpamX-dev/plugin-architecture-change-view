@@ -18,15 +18,15 @@ export function renderDependencyCycles(
 ) {
   if (result.status !== "checked") {
     body.append(el("p", "relations-coverage", result.status === "unsupported"
-      ? "В модуле нет исходников TypeScript или JavaScript для проверки."
-      : "Циклы не проверены. Для этого снимка ещё нет графа связей TypeScript / JavaScript."));
+      ? "В модуле нет исходников для проверки."
+      : "Циклы не проверены. Для этого снимка ещё нет графа связей."));
     return;
   }
   if (!result.cycles.length) {
-    body.append(el("p", "relations-coverage", "В графе TypeScript / JavaScript циклов через этот модуль не найдено."));
+    body.append(el("p", "relations-coverage", "В графе связей циклов через этот модуль не найдено."));
     return;
   }
-  body.append(el("p", "relations-coverage", "Для каждой зависимости, замыкающей цикл, показан кратчайший обратный путь в графе TypeScript / JavaScript."));
+  body.append(el("p", "relations-coverage", "Для каждой зависимости, замыкающей цикл, показан кратчайший обратный путь в графе связей."));
   for (const cycle of result.cycles) {
     const details = el("details", "relation-peer");
     details.append(el("summary", "", [title(cycle[0].from), ...cycle.map(step => title(step.to))].join(" → ")));
